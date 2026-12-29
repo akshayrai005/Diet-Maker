@@ -75,6 +75,8 @@ private val GROUPS = listOf(
     ProfileGroup(
         "Your Plan", "📋",
         listOf(
+            ProfileItem("dayplan", "⏰", "Day Plan", "Full daily schedule: wake → sleep", KaizenCoral),
+            ProfileItem("foodcheck", "🔍", "Food Check", "Search any food — eat or avoid?", NutritionColor),
             ProfileItem("plan", "📅", "Plan", "Plan tomorrow's food & workout", MovementColor),
             ProfileItem("coach", "🤖", "Coach", "Chat with your coach", KaizenLavender),
             ProfileItem("checkin", "⚖️", "Check-in", "Weekly weigh-in", BrandGreen),
@@ -141,6 +143,8 @@ fun MoreScreen(
                 }
             }
             when (selected) {
+                "dayplan" -> com.nutriai.ui.schedule.DayPlanScreen(Modifier.fillMaxSize())
+                "foodcheck" -> com.nutriai.ui.schedule.FoodCheckerScreen(Modifier.fillMaxSize())
                 "plan" -> com.nutriai.ui.plan.PlanScreen(Modifier.fillMaxSize())
                 "grocery" -> com.nutriai.ui.grocery.GroceryScreen(Modifier.fillMaxSize())
                 "office" -> com.nutriai.ui.lifestyle.LifestyleScreen(Modifier.fillMaxSize())

@@ -130,6 +130,9 @@ interface NutriApi {
     @GET("coach/today")
     suspend fun coachToday(): com.nutriai.data.remote.dto.CoachTodayEnvelope
 
+    @GET("coach/schedule")
+    suspend fun dailySchedule(): com.nutriai.data.remote.dto.DailyScheduleResponse
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 

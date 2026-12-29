@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../lib/asyncHandler';
 import { requireAuth, type AuthedRequest } from '../../middleware/auth';
-import { tzOffsetMin } from '../../lib/tz';
+import { localToday, tzOffsetMin } from '../../lib/tz';
 import { prisma } from '../../lib/prisma';
+import { decryptJson } from '../../lib/crypto';
+import { HttpError } from '../../middleware/error';
+import type { SensitiveData } from '../profile/profile.schemas';
 import { gatherUserContext } from '../rating/context';
 import { buildCoachBrief } from './coach.brief';
+import { generateDailySchedule, type Occupation } from './dailySchedule';
 
 export const coachRouter = Router();
 
@@ -43,5 +47,76 @@ coachRouter.get(
     });
 
     res.json({ brief, rating: ctx.rating });
+  }),
+);
+
+coachRouter.get(
+  '/coach/schedule',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const profile = await prisma.profile.findUnique({ where: { userId: req.user!.id } });
+    if (!profile || !profile.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<SensitiveData>(profile.sensitiveEnc);
+    const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { firstName: true } });
+    const offset = tzOffsetMin(req);
+
+    const [dietPlan, calcSnap] = await Promise.all([
+      prisma.dietPlan.findFirst({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' } }),
+      prisma.calcResultSnapshot.findFirst({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' } }),
+    ]);
+
+    const calc = (calcSnap?.result as { macros?: { waterMl?: number } } | null) ?? {};
+    const waterMl = calc.macros?.waterMl ?? 2500;
+
+    // Get today's meals from the latest diet plan
+    const planDays = dietPlan?.days as Array<{ dayIndex: number; meals: any[] }> | null;
+    const todayDow = localToday(offset).getUTCDay();
+    const todayMeals = planDays?.find(d => d.dayIndex === todayDow)?.meals ?? [];
+
+    // Build today's workout inline from the generator (same logic as /exercise-plan, lightweight).
+    let todayWorkout: any = null;
+    try {
+      const { generateWeeklyWorkout } = await import('../exercise/workoutGenerator');
+      const { localSunday } = await import('../../lib/tz');
+      const { defaultTrainingSplit } = await import('../exercise/splitSuggestion');
+      const { ageFromDob } = await import('../nutrition/calc.service');
+      const goal = s.bodyGoal ?? (profile.goal === 'gain' ? 'muscular' : profile.goal === 'maintain' ? 'athletic' : 'fatloss');
+      const location = s.exerciseLocation ?? 'home';
+      const level = s.fitnessLevel ?? 'intermediate';
+      const split = (s as any).trainingSplit ?? defaultTrainingSplit(goal as any, s.gymMembershipMonths);
+      const plan = generateWeeklyWorkout(goal as any, location as any, {
+        fitnessLevel: level as any, split: split as any,
+        startDate: localSunday(offset), today: localToday(offset),
+        under18: ageFromDob(s.dob) < 18,
+        priorityMuscles: (s as any).priorityMuscles,
+      });
+      todayWorkout = plan.days.find(d => d.label?.startsWith('Today')) ?? null;
+    } catch { /* exercise plan not available yet */ }
+
+    const trainingTime = (s as { trainingTime?: 'morning' | 'afternoon' | 'evening' | 'night' }).trainingTime ?? 'morning';
+
+    const schedule = generateDailySchedule({
+      occupation: (s.occupation ?? 'desk') as Occupation,
+      trainingTime,
+      trainingDay: todayWorkout as any,
+      meals: todayMeals as any[],
+      waterMl,
+      sleepTargetH: 8,
+    });
+
+    // Personalized greeting
+    const now = new Date(Date.now() + offset * 60_000);
+    const hour = now.getUTCHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const firstName = user?.firstName ?? 'champ';
+
+    res.json({
+      schedule,
+      greeting: `${greeting}, ${firstName}!`,
+      message: `Here's your complete plan for today. ${todayWorkout && !todayWorkout.rest
+        ? `Today is ${todayWorkout.focus} day — give it your all! 💪`
+        : 'Today is rest & recovery — stay active with a walk and hit your nutrition targets.'}`,
+      firstName,
+    });
   }),
 );

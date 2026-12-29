@@ -1,0 +1,345 @@
+package com.nutriai.ui.schedule
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.nutriai.data.AppRepository
+import com.nutriai.data.remote.dto.DailyScheduleResponse
+import com.nutriai.data.remote.dto.ScheduleBlock
+import com.nutriai.ui.theme.BrandGreen
+import com.nutriai.ui.theme.KaizenCoral
+import com.nutriai.ui.theme.Spacing
+import com.nutriai.ui.theme.SpectrumBrush
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class DayPlanState(
+    val loading: Boolean = true,
+    val data: DailyScheduleResponse? = null,
+    val error: String? = null,
+)
+
+@HiltViewModel
+class DayPlanViewModel @Inject constructor(private val repository: AppRepository) : ViewModel() {
+    private val _state = MutableStateFlow(DayPlanState())
+    val state: StateFlow<DayPlanState> = _state.asStateFlow()
+    init { load() }
+    fun load() {
+        _state.value = DayPlanState(loading = true)
+        viewModelScope.launch {
+            val r = repository.dailySchedule()
+            _state.value = if (r.isSuccess) DayPlanState(loading = false, data = r.getOrNull())
+            else DayPlanState(loading = false, error = r.exceptionOrNull()?.message ?: "Set up your profile first")
+        }
+    }
+}
+
+@Composable
+fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+
+    Column(modifier.fillMaxSize()) {
+        // Header
+        Column(
+            Modifier.fillMaxWidth().background(SpectrumBrush).padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
+        ) {
+            Text("📋 Your Day Plan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            if (state.data != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(state.data!!.greeting, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
+            }
+        }
+
+        when {
+            state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            state.error != null -> Box(Modifier.fillMaxSize().padding(Spacing.lg), contentAlignment = Alignment.Center) {
+                Text(state.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+            state.data != null -> {
+                val d = state.data!!
+                LazyColumn(
+                    Modifier.fillMaxSize().padding(horizontal = Spacing.screenHorizontal),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = Spacing.md),
+                ) {
+                    // Coach message
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("💬 Coach says", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.height(4.dp))
+                                Text(d.message, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+
+                    // Summary strip
+                    item {
+                        Row(Modifier.fillMaxWidth().padding(bottom = Spacing.md), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SummaryChip(Modifier.weight(1f), "🍽️", "${d.schedule.summary.totalMeals} meals")
+                            SummaryChip(Modifier.weight(1f), "💧", "${d.schedule.summary.totalWaterReminders} water")
+                            SummaryChip(Modifier.weight(1f), "💪", "${d.schedule.summary.trainingMinutes} min")
+                            SummaryChip(Modifier.weight(1f), "😴", "${d.schedule.summary.sleepHours}h sleep")
+                        }
+                    }
+
+                    // Gut Health section (constipation + gas)
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🫄 Gut Health — Fix Constipation & Gas", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2E7D32))
+                                Spacer(Modifier.height(8.dp))
+                                val gutTips = listOf(
+                                    "🍋 Morning: warm lemon water + pinch salt (empty stomach)",
+                                    "🌾 1 tsp isabgol in warm water before bed — natural fiber",
+                                    "🍈 Papaya (ripe) on empty stomach — natural laxative",
+                                    "🌱 1 tbsp ground flaxseed in oats/curd — fixes constipation",
+                                    "🥛 Homemade curd with every lunch — probiotics for gut",
+                                    "🌿 Chew ajwain after heavy meals — instant gas relief",
+                                    "💧 Jeera water post-lunch — reduces bloating",
+                                    "🚶 10 min walk after dinner — aids digestion",
+                                    "💧 3+ liters water daily — softens stool",
+                                )
+                                gutTips.forEach { tip ->
+                                    Text(tip, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 2.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    // Back & Belly Fat Burn section
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🔥 Back Fat + Belly Fat Burn Plan", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE65100))
+                                Spacer(Modifier.height(8.dp))
+                                val fatTips = listOf(
+                                    "🎯 Calorie deficit is #1 — no exercise burns belly fat without it",
+                                    "🏃 20 min HIIT or brisk walk daily — burns more fat than slow cardio",
+                                    "💪 Lat pulldowns + seated rows = targets back fat directly",
+                                    "🧘 Plank 3×45s + Russian twists 3×20 daily = tightens core",
+                                    "🏋️ Deadlifts + bent-over rows = burns back fat + builds V-taper",
+                                    "🚫 No sugar, no maida, no fried food = fastest way to lose belly",
+                                    "⏰ Don't eat after 8 PM — gives gut 12h rest, burns fat overnight",
+                                    "😴 7-8h sleep = cortisol down = belly fat reduces faster",
+                                )
+                                fatTips.forEach { tip ->
+                                    Text(tip, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 2.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    // Grip Adaptation section (for angled wrist)
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🤲 Exercise Form — Adapted for Your Grip", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1565C0))
+                                Spacer(Modifier.height(8.dp))
+                                val gripTips = listOf(
+                                    "💪 Bicep curls: Use EZ bar or dumbbells — NOT straight bar. Angled grip protects wrist",
+                                    "🔄 Hammer curls > regular curls — neutral grip, easier on wrist, hits brachialis too",
+                                    "🏋️ Bench press: Use dumbbell press — each hand finds its natural angle",
+                                    "🔧 Pull-ups: Use neutral grip handles (palms facing each other) if available",
+                                    "⚡ Wrist curls: Skip if wrist hurts — forearms get enough from rows + curls",
+                                    "🎯 Shoulder press: Dumbbells > barbell — allows natural rotation",
+                                    "📐 General: If any straight-bar exercise hurts your wrist, switch to dumbbells or EZ bar",
+                                )
+                                gripTips.forEach { tip ->
+                                    Text(tip, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 2.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    // Foods to AVOID section
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = KaizenCoral.copy(alpha = 0.08f)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🚫 Foods to AVOID today", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = KaizenCoral)
+                                Spacer(Modifier.height(8.dp))
+                                val avoidItems = listOf(
+                                    "🍬 Sweets & mithai — empty calories, spikes insulin, kills fat burn",
+                                    "🍟 Fried food (samosa, pakora, chips) — bad fats, bloating",
+                                    "🥤 Sugary drinks (cola, packaged juice, chai with sugar) — liquid calories",
+                                    "🍞 Maida (white bread, naan, biscuits) — spikes blood sugar, no fiber",
+                                    "🧈 Excess ghee/butter — calorie dense, slows digestion",
+                                    "🍕 Processed food (instant noodles, pizza, burgers) — sodium + bad fats",
+                                    "🍺 Alcohol — kills protein synthesis, dehydrates, adds belly fat",
+                                )
+                                avoidItems.forEach { item ->
+                                    Text(item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 2.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    // Foods to EAT section
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = BrandGreen.copy(alpha = 0.08f)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("✅ Eat MORE of these", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = BrandGreen)
+                                Spacer(Modifier.height(8.dp))
+                                val goodItems = listOf(
+                                    "🥚 Boiled eggs (4-6/day) — 6g protein each, cheap, easy",
+                                    "🥗 Raw/boiled salad (cucumber, carrot, beetroot) — fiber + vitamins",
+                                    "🫘 Dal / rajma / chole — plant protein + fiber",
+                                    "🌾 Millets (ragi, jowar, bajra roti) — slow carbs, keeps you full",
+                                    "🥣 Oats (plain, not flavored) — fiber + sustained energy",
+                                    "🍗 Chicken breast / fish (grilled/boiled) — lean protein for muscle",
+                                    "🥛 Paneer / curd / buttermilk — calcium + protein",
+                                    "🥜 Handful of almonds/walnuts — healthy fats for recovery",
+                                    "🍌 Banana (pre-workout) — quick energy for training",
+                                    "🥦 Green veggies (palak, broccoli, beans) — micronutrients + fiber",
+                                )
+                                goodItems.forEach { item ->
+                                    Text(item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 2.dp))
+                                }
+                            }
+                        }
+                    }
+
+                    // Timeline header
+                    item {
+                        Text("⏰ Your Timeline", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = Spacing.sm))
+                    }
+
+                    // Schedule blocks
+                    items(d.schedule.blocks) { block ->
+                        TimelineBlock(block)
+                    }
+
+                    // Bottom padding
+                    item { Spacer(Modifier.height(80.dp)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryChip(modifier: Modifier, emoji: String, label: String) {
+    Card(
+        modifier, shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(1.dp),
+    ) {
+        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(emoji, fontSize = 16.sp)
+            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun TimelineBlock(block: ScheduleBlock) {
+    val (bgColor, accentColor) = when (block.type) {
+        "wake" -> Pair(Color(0xFFFFF3E0), Color(0xFFFF9800))
+        "hydration" -> Pair(Color(0xFFE3F2FD), Color(0xFF2196F3))
+        "meal" -> Pair(Color(0xFFF1F8E9), Color(0xFF4CAF50))
+        "exercise", "warmup", "cooldown" -> Pair(Color(0xFFFCE4EC), Color(0xFFE91E63))
+        "work" -> Pair(Color(0xFFF3E5F5), Color(0xFF9C27B0))
+        "walk" -> Pair(Color(0xFFE8F5E9), Color(0xFF66BB6A))
+        "rest", "break" -> Pair(Color(0xFFFFF8E1), Color(0xFFFFC107))
+        "sleep" -> Pair(Color(0xFFE8EAF6), Color(0xFF3F51B5))
+        "supplement" -> Pair(Color(0xFFE0F7FA), Color(0xFF00BCD4))
+        else -> Pair(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Time column
+        Column(Modifier.width(50.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(block.time, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = accentColor)
+            Box(Modifier.width(2.dp).height(40.dp).background(accentColor.copy(alpha = 0.3f)))
+        }
+
+        // Content card
+        Card(
+            Modifier.weight(1f),
+            shape = RoundedCornerShape(10.dp),
+            colors = CardDefaults.cardColors(containerColor = bgColor),
+            elevation = CardDefaults.cardElevation(0.dp),
+        ) {
+            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(block.emoji, fontSize = 20.sp)
+                Column(Modifier.weight(1f)) {
+                    Text(block.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = accentColor)
+                    Text(block.detail, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), lineHeight = 16.sp)
+                    if (!block.exercises.isNullOrEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        block.exercises!!.take(6).forEach { ex ->
+                            Text("• ${ex.name}: ${ex.sets}×${ex.reps}", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

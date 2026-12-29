@@ -620,16 +620,43 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 }
             }
         }
-        // Ten slots. The exercises you add fill them in order, first pick on the first card; the rest stay plain and empty.
-        val picked = sessionPicks.mapNotNull { n -> ExerciseCatalog.entries.firstOrNull { it.item.name == n }?.item }
-        val slotCount = maxOf(10, picked.size)
+        // Auto-fill from server plan when user hasn't manually picked exercises yet.
+        val manualPicked = sessionPicks.mapNotNull { n -> ExerciseCatalog.entries.firstOrNull { it.item.name == n }?.item }
+        val autoPlan = if (manualPicked.isEmpty() && !showTomorrow) {
+            val todayExercises = shownDay?.exercises.orEmpty()
+            val coreExercises = shownDay?.core.orEmpty()
+            val allExercises = todayExercises + coreExercises
+            allExercises.ifEmpty { null }
+        } else null
+        val isAutoFilled = autoPlan != null
+        val picked = if (isAutoFilled) autoPlan!! else manualPicked
+
+        // Auto-fill banner
+        if (isAutoFilled && picked.isNotEmpty()) {
+            item(span = { GridItemSpan(2) }) {
+                Card(
+                    Modifier.fillMaxWidth(), shape = Sharp,
+                    colors = CardDefaults.cardColors(containerColor = KaizenBlue.copy(alpha = 0.08f)),
+                ) {
+                    Row(Modifier.padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("🤖", fontSize = 18.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text("AI-assigned · ${shownDay?.focus ?: "Today"}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
+                            Text("Tap any exercise to log it, or 🔄 to swap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+
+        val slotCount = if (isAutoFilled) picked.size else maxOf(4, picked.size)
         items(slotCount) { i ->
             val ex = picked.getOrNull(i)
             if (ex != null) {
                 if (showTomorrow) {
-                    ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, onRemove = { SessionStore.removePick(ctx, ex.name, tomorrow = true) })
+                    ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, onRemove = { SessionStore.removePick(ctx, ex.name, tomorrow = true) }, onSwap = { swapTarget = ex })
                 } else {
-                    ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, done = ex.name.lowercase().trim() in state.todayLoggedNames)
+                    ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, done = ex.name.lowercase().trim() in state.todayLoggedNames, onSwap = { swapTarget = ex })
                 }
             } else {
                 Box(
@@ -639,8 +666,8 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("${i + 1}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
-                        Text("Empty", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                        Text("＋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                        Text("Add exercise", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -650,31 +677,63 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
 
 @Composable
 private fun SwapExerciseDialog(exercise: ExerciseItem, onDismiss: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val subs = exercise.substitutions.ifEmpty {
+        ExerciseCatalog.search("", muscleGroupToCategory(exercise.muscleGroup), ExerciseCatalog.EquipmentFilter.ANY)
+            .filter { it.name != exercise.name }.take(3).map { it.name }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(16.dp),
-        title = { Text("🔄 Swap · ${exercise.name}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall) },
+        title = { Text("🔄 Can't do ${exercise.name}?", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Alternatives — same muscle group", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                exercise.substitutions.forEach { sub ->
+                Text("Pick an alternative — same muscle group, same impact", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                subs.forEach { sub ->
+                    val catalogEntry = ExerciseCatalog.entries.firstOrNull { it.item.name.equals(sub, ignoreCase = true) }
                     Row(
                         Modifier.fillMaxWidth()
                             .clip(Sharp)
                             .background(KaizenLavender.copy(alpha = 0.08f))
+                            .clickable {
+                                SessionStore.removePick(ctx, exercise.name, tomorrow = false)
+                                SessionStore.addPicks(ctx, listOf(sub), tomorrow = false)
+                                onDismiss()
+                            }
                             .padding(Spacing.sm)
-                            .semantics { contentDescription = "Alternative: $sub" },
+                            .semantics { contentDescription = "Replace with: $sub" },
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ExerciseDemo(name = exercise.name, muscleGroup = exercise.muscleGroup, sizeDp = 30)
-                        Text(sub, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                        ExerciseDemo(name = sub, muscleGroup = exercise.muscleGroup, sizeDp = 30)
+                        Column(Modifier.weight(1f)) {
+                            Text(sub, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                            val mg = catalogEntry?.item?.muscleGroup ?: exercise.muscleGroup ?: ""
+                            Text("${mg.replaceFirstChar { it.uppercase() }} · ${exercise.sets}×${exercise.reps}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("＋", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                     }
+                }
+                if (subs.isEmpty()) {
+                    Text("No alternatives found for this muscle group", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
+}
+
+private fun muscleGroupToCategory(mg: String?): ExerciseCatalog.Category {
+    if (mg == null) return ExerciseCatalog.Category.ALL
+    return when (mg.lowercase()) {
+        "chest" -> ExerciseCatalog.Category.CHEST
+        "back", "lats" -> ExerciseCatalog.Category.BACK
+        "shoulders", "delts" -> ExerciseCatalog.Category.SHOULDERS
+        "arms", "biceps", "triceps" -> ExerciseCatalog.Category.ARMS
+        "legs", "quads", "hamstrings", "glutes", "calves" -> ExerciseCatalog.Category.LEGS
+        "core", "abs" -> ExerciseCatalog.Category.CORE
+        else -> ExerciseCatalog.Category.ALL
+    }
 }
 
 @Composable

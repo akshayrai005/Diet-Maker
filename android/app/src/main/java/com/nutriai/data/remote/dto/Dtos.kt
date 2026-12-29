@@ -1561,3 +1561,41 @@ data class BodyPhotoRequest(
     val localRef: String,
     val caption: String? = null,
 )
+
+// ---- Daily Schedule ----
+@Serializable
+data class ScheduleBlock(
+    val time: String = "",
+    val endTime: String = "",
+    val type: String = "",
+    val title: String = "",
+    val detail: String = "",
+    val emoji: String = "",
+    val mealSlot: String? = null,
+    val exercises: List<ExerciseItem>? = null,
+)
+
+@Serializable
+data class ScheduleSummary(
+    val totalMeals: Int = 0,
+    val totalWaterReminders: Int = 0,
+    val trainingMinutes: Int = 0,
+    val sleepHours: Int = 8,
+)
+
+@Serializable
+data class DailyScheduleData(
+    val date: String = "",
+    val wakeTime: String = "",
+    val sleepTime: String = "",
+    val blocks: List<ScheduleBlock> = emptyList(),
+    val summary: ScheduleSummary = ScheduleSummary(),
+)
+
+@Serializable
+data class DailyScheduleResponse(
+    val schedule: DailyScheduleData = DailyScheduleData(),
+    val greeting: String = "",
+    val message: String = "",
+    val firstName: String = "",
+)
