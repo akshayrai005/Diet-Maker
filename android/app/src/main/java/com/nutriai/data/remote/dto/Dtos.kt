@@ -249,11 +249,21 @@ data class WeeklyWorkout(
 data class LevelSuggestion(val direction: String = "hold", val reason: String = "")
 
 @Serializable
+data class DietScaling(
+    val volumeFactor: Double = 1.0,
+    val intensityNote: String = "",
+    val fuelStatus: String = "on_track",
+    val proteinStatus: String = "adequate",
+    val recommendation: String = "",
+)
+
+@Serializable
 data class WorkoutEnvelope(
     val plan: WeeklyWorkout,
     val levelSuggestion: LevelSuggestion? = null,
     val movementStage: MovementStageInfo? = null,
     val splitSuggestion: SplitSuggestion? = null,
+    val dietScaling: DietScaling? = null,
 )
 
 /** Why the plan is a staged diet-first/light-movement program instead of standard training. */

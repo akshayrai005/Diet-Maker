@@ -18,6 +18,7 @@ import { rampFor } from './rampUp';
 import { defaultTrainingSplit, suggestSplitUpgrade } from './splitSuggestion';
 import { ageFromDob } from '../nutrition/calc.service';
 import { strengthTrend } from './strength';
+import { assessDietForExercise, applyDietScaling } from './dietAwareScaling';
 
 export const exerciseRouter = Router();
 
@@ -175,6 +176,49 @@ exerciseRouter.get(
       };
     }
 
+    // Diet-aware scaling: adjust volume based on actual caloric intake and protein.
+    const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000);
+    const [recentFoodLogs, calcSnap] = await Promise.all([
+      prisma.foodLog.findMany({
+        where: { userId: req.user!.id, loggedAt: { gte: sevenDaysAgo } },
+        select: { loggedAt: true, kcal: true, proteinG: true },
+      }),
+      prisma.calcResultSnapshot.findFirst({
+        where: { userId: req.user!.id },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    let dietScaling: import('./dietAwareScaling').DietScaling | undefined;
+    if (calcSnap?.result) {
+      const calc = calcSnap.result as { dailyKcal?: number; tdee?: number; macros?: { proteinG?: number } };
+      const targetKcal = calc.dailyKcal ?? 2000;
+      const tdeeVal = calc.tdee ?? targetKcal;
+      const proteinTargetG = calc.macros?.proteinG ?? 120;
+
+      const dayBuckets = new Map<string, { kcal: number; protein: number }>();
+      for (const log of recentFoodLogs) {
+        const key = log.loggedAt.toISOString().slice(0, 10);
+        const b = dayBuckets.get(key) ?? { kcal: 0, protein: 0 };
+        b.kcal += log.kcal;
+        b.protein += log.proteinG ?? 0;
+        dayBuckets.set(key, b);
+      }
+      const days = [...dayBuckets.values()];
+      const avgKcal = days.length > 0 ? days.reduce((s, d) => s + d.kcal, 0) / days.length : targetKcal;
+      const avgProtein = days.length > 0 ? days.reduce((s, d) => s + d.protein, 0) / days.length : proteinTargetG;
+
+      dietScaling = assessDietForExercise({
+        targetKcal,
+        avgLoggedKcal: avgKcal,
+        avgProteinG: avgProtein,
+        proteinTargetG,
+        tdee: tdeeVal,
+        loggedDays: days.length,
+      });
+      plan = applyDietScaling(plan, dietScaling);
+    }
+
     // Soreness check-in softening: when the user reports ≥ 3/5, reduce today's volume.
     const soreness = Number(req.query.soreness) || 0;
     if (soreness >= 3) {
@@ -202,7 +246,7 @@ exerciseRouter.get(
     // Auto promotion/demotion nudge so the app can prompt "level up / ease down".
     const levelSuggestion = suggestLevelChange(history, currentLevel);
 
-    res.json({ plan, levelSuggestion, movementStage: staging, splitSuggestion });
+    res.json({ plan, levelSuggestion, movementStage: staging, splitSuggestion, dietScaling });
   }),
 );
 

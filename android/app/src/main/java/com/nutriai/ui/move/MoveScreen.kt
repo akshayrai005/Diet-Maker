@@ -232,6 +232,7 @@ data class MoveState(
     val levelSuggestion: com.nutriai.data.remote.dto.LevelSuggestion? = null,
     val movementStage: com.nutriai.data.remote.dto.MovementStageInfo? = null,
     val splitSuggestion: com.nutriai.data.remote.dto.SplitSuggestion? = null,
+    val dietScaling: com.nutriai.data.remote.dto.DietScaling? = null,
     val error: String? = null,
     val toast: String? = null,
     val sessionKcal: Int = 0,
@@ -272,7 +273,8 @@ class MoveViewModel @Inject constructor(private val repository: AppRepository) :
                 val env = r.getOrNull()
                 _state.value.copy(
                     loading = false, plan = env?.plan, levelSuggestion = env?.levelSuggestion,
-                    movementStage = env?.movementStage, splitSuggestion = env?.splitSuggestion, error = null,
+                    movementStage = env?.movementStage, splitSuggestion = env?.splitSuggestion,
+                    dietScaling = env?.dietScaling, error = null,
                     loadedDayKey = java.time.LocalDate.now().toString(),
                 )
             } else {
@@ -494,6 +496,35 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                     Text(msg, Modifier.padding(Spacing.sm), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = BrandGreen)
                 }
                 LaunchedEffect(msg) { kotlinx.coroutines.delay(2500); viewModel.clearToast() }
+            }
+        }
+
+        // Diet-exercise link: show how your food intake is shaping today's workout.
+        state.dietScaling?.takeIf { it.fuelStatus != "on_track" || it.proteinStatus == "low" }?.let { ds ->
+            item(span = { GridItemSpan(2) }) {
+                val (bg, icon) = when (ds.fuelStatus) {
+                    "underfueled" -> Pair(KaizenCoral.copy(alpha = 0.1f), "⚠️")
+                    "low" -> Pair(com.nutriai.ui.theme.BrandAmber.copy(alpha = 0.1f), "🔋")
+                    "surplus" -> Pair(BrandGreen.copy(alpha = 0.1f), "💪")
+                    else -> Pair(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f), "📊")
+                }
+                Card(
+                    Modifier.fillMaxWidth(), shape = Sharp,
+                    colors = CardDefaults.cardColors(containerColor = bg),
+                ) {
+                    Column(Modifier.padding(Spacing.md)) {
+                        Text("$icon Diet → Training Link", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(4.dp))
+                        Text(ds.recommendation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (ds.volumeFactor != 1.0) {
+                            Spacer(Modifier.height(4.dp))
+                            val pct = ((ds.volumeFactor - 1.0) * 100).toInt()
+                            val label = if (pct > 0) "Volume +$pct%" else "Volume $pct%"
+                            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                color = if (pct > 0) BrandGreen else KaizenCoral)
+                        }
+                    }
+                }
             }
         }
 
