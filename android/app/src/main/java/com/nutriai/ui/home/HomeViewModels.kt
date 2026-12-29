@@ -129,11 +129,19 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun refresh() {
-        _state.value = _state.value.copy(loading = true, error = null)
         viewModelScope.launch {
+            // Show cached dashboard instantly so the screen never sits on a spinner.
+            if (_state.value.dashboard == null) {
+                repository.cachedDashboard()?.let { cached ->
+                    _state.value = _state.value.copy(loading = false, dashboard = cached)
+                }
+            }
+            // Then fetch fresh data in the background.
             val r = repository.dashboard()
             _state.value = if (r.isSuccess) {
                 _state.value.copy(loading = false, dashboard = r.getOrNull(), error = null)
+            } else if (_state.value.dashboard != null) {
+                _state.value.copy(loading = false)
             } else {
                 _state.value.copy(loading = false, error = r.exceptionOrNull()?.message ?: "Failed to load")
             }

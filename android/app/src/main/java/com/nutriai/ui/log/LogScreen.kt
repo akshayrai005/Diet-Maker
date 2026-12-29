@@ -478,6 +478,11 @@ private fun HighProteinSection(
                         DetailStat("Carbs", "${food.carbG.toInt()}g", BrandAmber)
                         DetailStat("Fat", "${food.fatG.toInt()}g", KaizenCoral)
                     }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        DetailStat("Fibre", "${"%.1f".format(food.fiberG)}g", com.nutriai.ui.theme.KaizenTeal)
+                        DetailStat("Sugar", "${"%.1f".format(food.sugarG)}g", com.nutriai.ui.theme.KaizenCoral)
+                        DetailStat("Sodium", "${food.sodiumMg.toInt()}mg", MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             },
             confirmButton = {

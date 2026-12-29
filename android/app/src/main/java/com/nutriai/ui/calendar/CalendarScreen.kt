@@ -753,6 +753,8 @@ private fun FoodDetailDialog(item: com.nutriai.data.remote.dto.MealItem, onRecip
                     Triple("🌾 Carbs", "${item.carbG.toInt()} g", BrandAmber),
                     Triple("🥑 Fat", "${item.fatG.toInt()} g", KaizenCoral),
                     Triple("🥬 Fibre", "${"%.1f".format(item.fiberG)} g", com.nutriai.ui.theme.KaizenTeal),
+                    Triple("🍬 Sugar", "${"%.1f".format(item.sugarG)} g", com.nutriai.ui.theme.KaizenCoral),
+                    Triple("🧂 Sodium", "${item.sodiumMg.toInt()} mg", MaterialTheme.colorScheme.onSurfaceVariant),
                 )
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(1.dp, line, RoundedCornerShape(10.dp))) {
                     Row(Modifier.fillMaxWidth().background(com.nutriai.ui.theme.AppPalette.tint(NutritionColor, 0.16f)).padding(vertical = 8.dp)) {

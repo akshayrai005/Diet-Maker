@@ -596,7 +596,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
             val ex = picked.getOrNull(i)
             if (ex != null) {
                 if (showTomorrow) {
-                    ExerciseGridCard(ex = ex, onClick = { }, onRemove = { SessionStore.removePick(ctx, ex.name, tomorrow = true) })
+                    ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, onRemove = { SessionStore.removePick(ctx, ex.name, tomorrow = true) })
                 } else {
                     ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, done = ex.name.lowercase().trim() in state.todayLoggedNames)
                 }

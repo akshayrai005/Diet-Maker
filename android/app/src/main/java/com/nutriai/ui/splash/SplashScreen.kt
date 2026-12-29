@@ -77,22 +77,12 @@ class SplashViewModel @Inject constructor(private val repository: AppRepository)
 @Composable
 fun SplashScreen(onFinished: () -> Unit, viewModel: SplashViewModel = hiltViewModel()) {
     var visible by remember { mutableStateOf(false) }
-    var slow by remember { mutableStateOf(false) }
-    val fade by animateFloatAsState(targetValue = if (visible) 1f else 0f, animationSpec = tween(600), label = "fade")
+    val fade by animateFloatAsState(targetValue = if (visible) 1f else 0f, animationSpec = tween(400), label = "fade")
 
-    // Show the brand for a minimum beat, then hold (with the loader) until the backend is awake,
-    // capped so we never hang. The warmup already kicked off the cold start in the ViewModel.
+    // Quick brand flash then straight into the app — backend warmup continues in the background.
     LaunchedEffect(Unit) {
         visible = true
-        val minMs = 1300L
-        val maxMs = 20_000L
-        val step = 200L
-        var waited = 0L
-        while (waited < maxMs && (waited < minMs || !viewModel.ready.value)) {
-            if (waited >= 1500L) slow = true
-            kotlinx.coroutines.delay(step)
-            waited += step
-        }
+        kotlinx.coroutines.delay(600L)
         onFinished()
     }
 
@@ -138,22 +128,6 @@ fun SplashScreen(onFinished: () -> Unit, viewModel: SplashViewModel = hiltViewMo
                 color = Color.White,
                 strokeWidth = 2.5.dp,
             )
-            AnimatedVisibility(visible = slow) {
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
-                ) {
-                    Text(
-                        "🚀 Waking things up...",
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
         }
     }
 }

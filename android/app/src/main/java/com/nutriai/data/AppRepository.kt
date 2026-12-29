@@ -138,7 +138,7 @@ class AppRepository @Inject constructor(
     suspend fun goalTimeline(targetWeightKg: Double, weeks: Int): Result<com.nutriai.data.remote.dto.GoalTimeline> =
         runCatching { api.goalTimeline(com.nutriai.data.remote.dto.GoalTimelineRequest(targetWeightKg, weeks)) }
 
-    /** Fetches the dashboard; on network failure falls back to the last cached copy. */
+    /** Fetches the dashboard; serves cached data instantly, then refreshes from network. */
     suspend fun dashboard(): Result<Dashboard> {
         val r = runCatching { api.dashboard().dashboard }
         return if (r.isSuccess) {
@@ -152,6 +152,11 @@ class AppRepository @Inject constructor(
             if (cached != null) Result.success(cached) else r
         }
     }
+
+    /** Returns cached dashboard immediately (null if none), without hitting the network. */
+    suspend fun cachedDashboard(): Dashboard? = runCatching {
+        cacheDao.get("dashboard")?.let { json.decodeFromString(Dashboard.serializer(), it.json) }
+    }.getOrNull()
 
     /** Fetches the latest plan; on network failure falls back to the last cached copy. */
     suspend fun latestPlan(): Result<PlanDto?> {
