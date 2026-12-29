@@ -74,7 +74,15 @@ private val FOOD_DATABASE = listOf(
     FoodVerdict("Cucumber", "eat", "🥒", "Almost zero calories, hydrating. Great for salads.", null, "~16 kcal/100g", "0.7g/100g", "Anytime as snack"),
     FoodVerdict("Peanut Butter", "moderate", "🥜", "High calorie but good fats + protein. Max 2 tbsp/day, unsweetened only.", null, "~190 kcal/2tbsp", "7g/2tbsp", "Breakfast with roti/oats"),
     FoodVerdict("Brown Rice", "eat", "🍚", "Better than white rice — fiber + B vitamins. Control portion to 1 cup.", null, "~215 kcal/cup", "5g/cup", "Lunch"),
-    FoodVerdict("Whey Protein", "eat", "💪", "Fast-absorbing protein. 1 scoop post-workout if diet protein is low.", null, "~120 kcal/scoop", "24g/scoop", "Post-workout (within 30 min)"),
+    FoodVerdict("Whey Protein", "eat", "💪", "Fast-absorbing protein. 1 scoop post-workout. Gets you 24-30g protein instantly.", null, "~120 kcal/scoop", "24-30g/scoop", "Post-workout (within 30 min)"),
+    FoodVerdict("Soya Chunks", "eat", "🫘", "CHEAPEST protein source — 52g protein per 100g dry! Soak 30 min, boil, add to curry or salad. Better than chicken per rupee.", null, "~345 kcal/100g dry", "52g/100g dry", "Lunch or dinner"),
+    FoodVerdict("Tofu", "eat", "🧊", "Plant protein, low calorie. Grill or stir-fry with veggies. Good for variety.", null, "~76 kcal/100g", "8g/100g", "Lunch or dinner"),
+    FoodVerdict("Rajma / Kidney Beans", "eat", "🫘", "High protein + fiber. 1 cup cooked = 15g protein. Great with brown rice.", null, "~225 kcal/cup", "15g/cup", "Lunch"),
+    FoodVerdict("Chole / Chickpeas", "eat", "🫘", "19g protein per cup cooked. Roasted chana = great high-protein snack.", null, "~270 kcal/cup", "19g/cup", "Lunch or as snack (roasted)"),
+    FoodVerdict("Greek Yogurt / Hung Curd", "eat", "🥛", "Double the protein of regular curd. 10g per 100g. Add to smoothie or eat plain.", null, "~59 kcal/100g", "10g/100g", "Post-workout or evening"),
+    FoodVerdict("Roasted Chana", "eat", "🫘", "14g protein per 100g, cheap, portable snack. Much better than chips/namkeen.", null, "~360 kcal/100g", "14g/100g", "Evening snack"),
+    FoodVerdict("Moong Dal Chilla", "eat", "🫓", "High protein pancake — 15g protein per 2 chillas. Quick breakfast option.", null, "~150 kcal/2 chillas", "15g/2 chillas", "Breakfast"),
+    FoodVerdict("Egg Whites", "eat", "🥚", "Pure protein, zero fat. 3.6g protein per white. Use when cutting fat.", null, "~17 kcal/white", "3.6g/white", "Breakfast or post-workout"),
     FoodVerdict("Green Tea", "eat", "🍵", "Antioxidants + mild fat burn boost. No sugar. 2-3 cups/day.", null, "~2 kcal/cup", "0g", "Morning or pre-workout"),
 
     // GUT HEALTH foods (constipation / gas relief)

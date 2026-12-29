@@ -127,6 +127,36 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         }
                     }
 
+                    // Protein Target — 120-140g daily distribution
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFEDE7F6)),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🎯 Protein Target: 120-140g/day", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4527A0))
+                                Spacer(Modifier.height(8.dp))
+                                val proteinMeals = listOf(
+                                    "🌅 Wake-up — 2 boiled egg whites + warm lemon water → 7g",
+                                    "🍳 Breakfast — 3 boiled eggs + oats with flaxseed → 23g",
+                                    "🥜 Mid-morning — Roasted chana (50g) + almonds (10) → 10g",
+                                    "🍛 Lunch — Chicken/paneer (150g) + dal + brown rice + curd → 40g",
+                                    "🍎 Evening — Soya chunks (30g dry) stir-fry + green tea → 16g",
+                                    "💪 Post-workout — Whey protein 1 scoop (30g protein) → 30g",
+                                    "🥗 Dinner — Fish/tofu (150g) + roti + sabzi + buttermilk → 25g",
+                                    "━━━━━━━━━━━━━━━━━━━━━",
+                                    "📊 Total: ~151g protein · adjust portions to stay in 120-140g range",
+                                )
+                                proteinMeals.forEach { meal ->
+                                    Text(meal, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 2.dp), fontWeight = if (meal.startsWith("📊")) FontWeight.Bold else FontWeight.Normal)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text("💡 Cheapest: Soya chunks (₹80/kg = 520g protein!) > Eggs > Dal > Chicken", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF4527A0))
+                            }
+                        }
+                    }
+
                     // Gut Health section (constipation + gas)
                     item {
                         Card(
