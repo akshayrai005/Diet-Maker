@@ -14,7 +14,10 @@ const metricSchema = z.object({
   hipCm: cm,
   chestCm: cm,
   armCm: cm,
+  forearmCm: cm,
+  shoulderCm: cm,
   thighCm: cm,
+  calfCm: cm,
   neckCm: cm,
   bodyFatPct: z.number().positive().max(70).optional(),
 });

@@ -118,8 +118,11 @@ private val BODY_METRICS = listOf(
     BodyMetricMeta("waistCm", "Waist", "cm"),
     BodyMetricMeta("hipCm", "Hip", "cm"),
     BodyMetricMeta("chestCm", "Chest", "cm"),
-    BodyMetricMeta("armCm", "Arm", "cm"),
+    BodyMetricMeta("shoulderCm", "Shoulder", "cm"),
+    BodyMetricMeta("armCm", "Arm (bicep)", "cm"),
+    BodyMetricMeta("forearmCm", "Forearm", "cm"),
     BodyMetricMeta("thighCm", "Thigh", "cm"),
+    BodyMetricMeta("calfCm", "Calf", "cm"),
     BodyMetricMeta("neckCm", "Neck", "cm"),
 )
 
@@ -131,7 +134,10 @@ private fun BodyPoint.valueFor(key: String): Double? = when (key) {
     "chestCm" -> chestCm
     "armCm" -> armCm
     "thighCm" -> thighCm
+    "calfCm" -> calfCm
     "neckCm" -> neckCm
+    "forearmCm" -> forearmCm
+    "shoulderCm" -> shoulderCm
     "bodyFatPct" -> bodyFatPct
     else -> null
 }
@@ -147,8 +153,11 @@ private fun emojiFor(key: String): String = when (key) {
     "waistCm" -> "📏"
     "hipCm" -> "🦴"
     "chestCm" -> "💪"
+    "shoulderCm" -> "🔱"
     "armCm" -> "💪"
+    "forearmCm" -> "🤜"
     "thighCm" -> "🦵"
+    "calfCm" -> "🦶"
     "neckCm" -> "📐"
     "bodyFatPct" -> "📊"
     else -> "📋"
@@ -159,8 +168,11 @@ private fun colorFor(key: String): Color = when (key) {
     "waistCm" -> Color(0xFFFF7B6B)
     "hipCm" -> Color(0xFFA78BFA)
     "chestCm" -> Color(0xFF00C896)
+    "shoulderCm" -> Color(0xFF10B981)
     "armCm" -> Color(0xFFFFB547)
+    "forearmCm" -> Color(0xFFD97706)
     "thighCm" -> Color(0xFF38BDF8)
+    "calfCm" -> Color(0xFF0EA5E9)
     "neckCm" -> Color(0xFFA78BFA)
     "bodyFatPct" -> Color(0xFFFF7B6B)
     else -> Color(0xFF60A5FA)
@@ -191,6 +203,8 @@ data class ProgressUiState(
     val targetWaistCm: Double? = null,
     val targetChestCm: Double? = null,
     val targetArmCm: Double? = null,
+    val targetForearmCm: Double? = null,
+    val targetThighCm: Double? = null,
 )
 
 @HiltViewModel
@@ -218,6 +232,8 @@ class ProgressViewModel @Inject constructor(
                 targetWaistCm = sensitive?.targetWaistCm,
                 targetChestCm = sensitive?.targetChestCm,
                 targetArmCm = sensitive?.targetArmCm,
+                targetForearmCm = sensitive?.targetForearmCm,
+                targetThighCm = sensitive?.targetThighCm,
             )
         }
     }
@@ -482,7 +498,7 @@ fun ProgressScreen(modifier: Modifier = Modifier, viewModel: ProgressViewModel =
         }
 
         // ---- Current vs target measurements (from onboarding goals) ----
-        val hasTargets = state.targetWaistCm != null || state.targetChestCm != null || state.targetArmCm != null
+        val hasTargets = state.targetWaistCm != null || state.targetChestCm != null || state.targetArmCm != null || state.targetForearmCm != null || state.targetThighCm != null
         if (hasTargets) {
             val latest = series?.points?.lastOrNull()
             item {
@@ -491,6 +507,8 @@ fun ProgressScreen(modifier: Modifier = Modifier, viewModel: ProgressViewModel =
                     targetWaistCm = state.targetWaistCm,
                     targetChestCm = state.targetChestCm,
                     targetArmCm = state.targetArmCm,
+                    targetForearmCm = state.targetForearmCm,
+                    targetThighCm = state.targetThighCm,
                 )
             }
         }
@@ -675,8 +693,11 @@ private fun SavedPointCard(point: BodyPoint, whr: Whr?, isMinor: Boolean) {
         point.waistCm?.let { add("📏 Waist ${formatNum(it)} cm") }
         point.hipCm?.let { add("🦴 Hip ${formatNum(it)} cm") }
         point.chestCm?.let { add("💪 Chest ${formatNum(it)} cm") }
+        point.shoulderCm?.let { add("🔱 Shoulder ${formatNum(it)} cm") }
         point.armCm?.let { add("💪 Arm ${formatNum(it)} cm") }
+        point.forearmCm?.let { add("🤜 Forearm ${formatNum(it)} cm") }
         point.thighCm?.let { add("🦵 Thigh ${formatNum(it)} cm") }
+        point.calfCm?.let { add("🦶 Calf ${formatNum(it)} cm") }
         point.neckCm?.let { add("📐 Neck ${formatNum(it)} cm") }
         if (!isMinor) point.bodyFatPct?.let { add("📊 Body fat ${formatNum(it)}%") }
     }
@@ -740,13 +761,15 @@ private fun TargetRow(emoji: String, label: String, currentCm: Double?, targetCm
     }
 }
 
-/** Latest measurement vs the target the user set in onboarding, for waist/chest/arm. */
+/** Latest measurement vs the target the user set in onboarding. */
 @Composable
 private fun TargetProgressCard(
     latest: BodyPoint?,
     targetWaistCm: Double?,
     targetChestCm: Double?,
     targetArmCm: Double?,
+    targetForearmCm: Double? = null,
+    targetThighCm: Double? = null,
 ) {
     Card(
         shape = Sharp,
@@ -758,6 +781,28 @@ private fun TargetProgressCard(
             targetWaistCm?.let { TargetRow("📏", "Waist", latest?.waistCm, it) }
             targetChestCm?.let { TargetRow("💪", "Chest", latest?.chestCm, it) }
             targetArmCm?.let { TargetRow("💪", "Arm", latest?.armCm, it) }
+            targetForearmCm?.let { TargetRow("🤜", "Forearm", latest?.forearmCm, it) }
+            targetThighCm?.let { TargetRow("🦵", "Thigh", latest?.thighCm, it) }
+
+            val shoulder = latest?.shoulderCm
+            val waist = latest?.waistCm
+            if (shoulder != null && waist != null && waist > 0) {
+                val ratio = shoulder / waist
+                val ideal = 1.618
+                val grade = when {
+                    ratio >= 1.6 -> "🏆 Elite V-taper"
+                    ratio >= 1.45 -> "💪 Athletic"
+                    ratio >= 1.3 -> "👍 Good"
+                    else -> "🔨 Building"
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("🔱 Shoulder-to-Waist Ratio", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${String.format("%.2f", ratio)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("→ ideal 1.618", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(grade, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 }
@@ -1259,8 +1304,11 @@ private fun LogMeasurementsDialog(
                             waistCm = parse("waistCm"),
                             hipCm = parse("hipCm"),
                             chestCm = parse("chestCm"),
+                            shoulderCm = parse("shoulderCm"),
                             armCm = parse("armCm"),
+                            forearmCm = parse("forearmCm"),
                             thighCm = parse("thighCm"),
+                            calfCm = parse("calfCm"),
                             neckCm = parse("neckCm"),
                             bodyFatPct = if (isMinor) null else bodyFatText.toDoubleOrNull(),
                         ),

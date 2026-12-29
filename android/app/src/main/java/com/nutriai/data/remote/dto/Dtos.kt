@@ -1460,6 +1460,9 @@ data class BodyPoint(
     val armCm: Double? = null,
     val thighCm: Double? = null,
     val neckCm: Double? = null,
+    val forearmCm: Double? = null,
+    val calfCm: Double? = null,
+    val shoulderCm: Double? = null,
     val bodyFatPct: Double? = null,
 )
 
@@ -1550,8 +1553,11 @@ data class BodyMetricRequest(
     val waistCm: Double? = null,
     val hipCm: Double? = null,
     val chestCm: Double? = null,
+    val shoulderCm: Double? = null,
     val armCm: Double? = null,
+    val forearmCm: Double? = null,
     val thighCm: Double? = null,
+    val calfCm: Double? = null,
     val neckCm: Double? = null,
     val bodyFatPct: Double? = null,
 )

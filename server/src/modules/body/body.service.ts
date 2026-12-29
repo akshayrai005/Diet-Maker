@@ -147,7 +147,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 // Physique time-series: measurements, Navy body-fat trend, waist-hip, progress photos.
 // ======================================================================================
 
-const MEASUREMENT_KEYS = ['weightKg', 'waistCm', 'hipCm', 'chestCm', 'armCm', 'thighCm', 'neckCm', 'bodyFatPct'] as const;
+const MEASUREMENT_KEYS = ['weightKg', 'waistCm', 'hipCm', 'chestCm', 'shoulderCm', 'armCm', 'forearmCm', 'thighCm', 'calfCm', 'neckCm', 'bodyFatPct'] as const;
 type MeasurementKey = (typeof MEASUREMENT_KEYS)[number];
 type Measurements = Partial<Record<MeasurementKey, number>>;
 
@@ -284,7 +284,7 @@ export async function deletePhoto(userId: string, id: string) {
 const PROJECTION_DISCLAIMER =
   'A rough estimate, not a guarantee - genetics, consistency and recovery all matter. Log measurements regularly and this gets more accurate (based on your own trend, not a generic formula).';
 
-const PROJECTABLE_KEYS: ProjectionKey[] = ['waistCm', 'hipCm', 'chestCm', 'armCm', 'thighCm', 'neckCm'];
+const PROJECTABLE_KEYS: ProjectionKey[] = ['waistCm', 'hipCm', 'chestCm', 'shoulderCm', 'armCm', 'forearmCm', 'thighCm', 'calfCm', 'neckCm'];
 
 export interface BodyProjectionResult {
   available: boolean;

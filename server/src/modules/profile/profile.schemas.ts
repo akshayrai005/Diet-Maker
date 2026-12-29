@@ -64,6 +64,10 @@ export const sensitiveSchema = z.object({
   targetThighCm: z.number().positive().max(200).optional(),
   forearmCm: z.number().positive().max(100).optional(),
   targetForearmCm: z.number().positive().max(100).optional(),
+  shoulderCm: z.number().positive().max(300).optional(),
+  targetShoulderCm: z.number().positive().max(300).optional(),
+  calfCm: z.number().positive().max(100).optional(),
+  targetCalfCm: z.number().positive().max(100).optional(),
   targetBodyFatPct: z.number().positive().max(60).optional(),
   /** Goal measurements - what the user wants to reach, shown alongside current on Progress. */
   targetWaistCm: z.number().positive().max(300).optional(),

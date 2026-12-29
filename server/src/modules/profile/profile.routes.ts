@@ -18,7 +18,7 @@ const feasibilitySchema = z.object({
   heightCm: z.number().positive().max(272),
   weightKg: z.number().positive().max(500),
   targetWeightKg: opt, waistCm: opt, targetWaistCm: opt, chestCm: opt, targetChestCm: opt, armCm: opt, targetArmCm: opt,
-  thighCm: opt, targetThighCm: opt, forearmCm: opt, targetForearmCm: opt,
+  thighCm: opt, targetThighCm: opt, forearmCm: opt, targetForearmCm: opt, shoulderCm: opt, targetShoulderCm: opt, calfCm: opt, targetCalfCm: opt,
   bodyFatPct: z.number().positive().max(70).optional(), targetBodyFatPct: z.number().positive().max(60).optional(),
   trainingMonths: z.number().min(0).max(600).optional(),
 });

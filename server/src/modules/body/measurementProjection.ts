@@ -16,15 +16,18 @@
  * Every result carries `source` so the UI can be honest about which path produced it.
  */
 
-export type MeasurementKey = 'waistCm' | 'hipCm' | 'chestCm' | 'armCm' | 'thighCm' | 'neckCm';
+export type MeasurementKey = 'waistCm' | 'hipCm' | 'chestCm' | 'shoulderCm' | 'armCm' | 'forearmCm' | 'thighCm' | 'calfCm' | 'neckCm';
 
 /** Rough cm change per kg of bodyweight LOST (fat-loss dominant). Waist/hip shrink the most. */
 const FAT_LOSS_CM_PER_KG: Record<MeasurementKey, number> = {
   waistCm: 1.0,
   hipCm: 0.5,
   chestCm: 0.3,
+  shoulderCm: 0.2,
   armCm: 0.15,
+  forearmCm: 0.08,
   thighCm: 0.4,
+  calfCm: 0.12,
   neckCm: 0.1,
 };
 
@@ -33,8 +36,11 @@ const MUSCLE_GAIN_CM_PER_KG: Record<MeasurementKey, number> = {
   waistCm: 0.05,
   hipCm: 0.1,
   chestCm: 0.5,
+  shoulderCm: 0.6,
   armCm: 0.4,
+  forearmCm: 0.2,
   thighCm: 0.3,
+  calfCm: 0.15,
   neckCm: 0.05,
 };
 
