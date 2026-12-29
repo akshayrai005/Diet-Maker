@@ -65,8 +65,12 @@ coachRouter.get(
       prisma.calcResultSnapshot.findFirst({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' } }),
     ]);
 
-    const calc = (calcSnap?.result as { macros?: { waterMl?: number } } | null) ?? {};
-    const waterMl = calc.macros?.waterMl ?? 2500;
+    const calc = (calcSnap?.result ?? {}) as {
+      dailyKcal?: number; tdee?: number; bmr?: number;
+      proteinG?: number; fatG?: number; carbG?: number; fiberG?: number; waterMl?: number;
+      bodyFatEstimate?: number; safeWeeklyDeltaKg?: number;
+    };
+    const waterMl = calc.waterMl ?? 2500;
 
     // Get today's meals from the latest diet plan
     const planDays = dietPlan?.days as Array<{ dayIndex: number; meals: any[] }> | null;
@@ -117,6 +121,24 @@ coachRouter.get(
         ? `Today is ${todayWorkout.focus} day — give it your all! 💪`
         : 'Today is rest & recovery — stay active with a walk and hit your nutrition targets.'}`,
       firstName,
+      macros: {
+        dailyKcal: calc.dailyKcal ?? 0,
+        proteinG: calc.proteinG ?? 0,
+        fatG: calc.fatG ?? 0,
+        carbG: calc.carbG ?? 0,
+        fiberG: calc.fiberG ?? 0,
+        waterMl: calc.waterMl ?? 2500,
+        tdee: calc.tdee ?? 0,
+        bmr: calc.bmr ?? 0,
+        bodyFatPct: calc.bodyFatEstimate ?? 0,
+      },
+      physique: {
+        currentWeightKg: s.currentWeightKg,
+        targetWeightKg: s.targetWeightKg,
+        waistCm: s.waistCm,
+        targetWaistCm: s.targetWaistCm,
+        heightCm: profile.heightCm,
+      },
     });
   }),
 );

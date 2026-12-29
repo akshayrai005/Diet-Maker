@@ -1593,9 +1593,34 @@ data class DailyScheduleData(
 )
 
 @Serializable
+@Serializable
+data class PersonalMacros(
+    val dailyKcal: Double = 0.0,
+    val proteinG: Double = 0.0,
+    val fatG: Double = 0.0,
+    val carbG: Double = 0.0,
+    val fiberG: Double = 0.0,
+    val waterMl: Double = 2500.0,
+    val tdee: Double = 0.0,
+    val bmr: Double = 0.0,
+    val bodyFatPct: Double = 0.0,
+)
+
+@Serializable
+data class PhysiqueData(
+    val currentWeightKg: Double = 0.0,
+    val targetWeightKg: Double = 0.0,
+    val waistCm: Double? = null,
+    val targetWaistCm: Double? = null,
+    val heightCm: Double = 0.0,
+)
+
+@Serializable
 data class DailyScheduleResponse(
     val schedule: DailyScheduleData = DailyScheduleData(),
     val greeting: String = "",
     val message: String = "",
     val firstName: String = "",
+    val macros: PersonalMacros = PersonalMacros(),
+    val physique: PhysiqueData = PhysiqueData(),
 )

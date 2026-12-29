@@ -127,32 +127,43 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         }
                     }
 
-                    // Protein Target — 120-140g daily distribution
+                    // YOUR personalized macros from body stats
                     item {
+                        val m = d.macros
+                        val p = d.physique
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFEDE7F6)),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
-                                Text("🎯 Protein Target: 120-140g/day", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4527A0))
-                                Spacer(Modifier.height(8.dp))
-                                val proteinMeals = listOf(
-                                    "🌅 Wake-up — 2 boiled egg whites + warm lemon water → 7g",
-                                    "🍳 Breakfast — 3 boiled eggs + oats with flaxseed → 23g",
-                                    "🥜 Mid-morning — Roasted chana (50g) + almonds (10) → 10g",
-                                    "🍛 Lunch — Chicken/paneer (150g) + dal + brown rice + curd → 40g",
-                                    "🍎 Evening — Soya chunks (30g dry) stir-fry + green tea → 16g",
-                                    "💪 Post-workout — Whey protein 1 scoop (30g protein) → 30g",
-                                    "🥗 Dinner — Fish/tofu (150g) + roti + sabzi + buttermilk → 25g",
-                                    "━━━━━━━━━━━━━━━━━━━━━",
-                                    "📊 Total: ~151g protein · adjust portions to stay in 120-140g range",
-                                )
-                                proteinMeals.forEach { meal ->
-                                    Text(meal, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 2.dp), fontWeight = if (meal.startsWith("📊")) FontWeight.Bold else FontWeight.Normal)
+                                Text("🎯 Your Daily Targets (based on your body)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4527A0))
+                                if (p.currentWeightKg > 0) {
+                                    Text("${p.currentWeightKg.toInt()}kg → ${p.targetWeightKg.toInt()}kg · ${p.heightCm.toInt()}cm" +
+                                        (if (p.waistCm != null && p.targetWaistCm != null) " · Waist: ${p.waistCm!!.toInt()}\" → ${p.targetWaistCm!!.toInt()}\"" else ""),
+                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Spacer(Modifier.height(8.dp))
-                                Text("💡 Cheapest: Soya chunks (₹80/kg = 520g protein!) > Eggs > Dal > Chicken", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF4527A0))
+                                Spacer(Modifier.height(10.dp))
+
+                                // Macro bars
+                                MacroRow("🔥 Calories", "${m.dailyKcal.toInt()} kcal", "TDEE: ${m.tdee.toInt()} · BMR: ${m.bmr.toInt()}", Color(0xFFE65100))
+                                MacroRow("💪 Protein", "${m.proteinG.toInt()}g", "${(m.proteinG * 4).toInt()} kcal · ${String.format("%.1f", m.proteinG / p.currentWeightKg.coerceAtLeast(1.0))}g/kg body weight", Color(0xFFD32F2F))
+                                MacroRow("🧈 Fat", "${m.fatG.toInt()}g", "${(m.fatG * 9).toInt()} kcal", Color(0xFFF57C00))
+                                MacroRow("🌾 Carbs", "${m.carbG.toInt()}g", "${(m.carbG * 4).toInt()} kcal", Color(0xFF388E3C))
+                                MacroRow("🥦 Fiber", "${m.fiberG.toInt()}g", "Gut health + keeps you full", Color(0xFF2E7D32))
+                                MacroRow("💧 Water", "${(m.waterMl / 1000).let { String.format("%.1f", it) }}L", "${m.waterMl.toInt()}ml across the day", Color(0xFF1565C0))
+
+                                if (m.bodyFatPct > 0) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Text("📐 Estimated body fat: ${String.format("%.1f", m.bodyFatPct)}%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF4527A0))
+                                }
+
+                                Spacer(Modifier.height(10.dp))
+                                Text("💡 How to hit ${m.proteinG.toInt()}g protein:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4527A0))
+                                val proteinPlan = buildProteinPlan(m.proteinG.toInt())
+                                proteinPlan.forEach { line ->
+                                    Text(line, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 1.dp))
+                                }
                             }
                         }
                     }
@@ -309,6 +320,37 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
             }
         }
     }
+}
+
+@Composable
+private fun MacroRow(label: String, value: String, sub: String, color: Color) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+            Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = color)
+            Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+        }
+    }
+}
+
+private fun buildProteinPlan(targetG: Int): List<String> {
+    val perMeal = targetG / 5
+    return listOf(
+        "🍳 Breakfast: 3 eggs + oats → ~23g",
+        "🍛 Lunch: chicken/paneer (150g) + dal → ~40g",
+        "🥜 Snack: soya chunks (30g dry) or chana → ~16g",
+        "💪 Post-workout: whey 1 scoop → ~30g",
+        "🥗 Dinner: fish/tofu (150g) + curd → ~25g",
+        "━━ Total: ~134g · adjust portions for your ${targetG}g target",
+        "💰 Cheapest sources: Soya chunks > Eggs > Dal > Chicken",
+    )
 }
 
 @Composable
