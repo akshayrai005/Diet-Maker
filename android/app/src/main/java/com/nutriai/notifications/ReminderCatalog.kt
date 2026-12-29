@@ -26,9 +26,13 @@ object ReminderCatalog {
     fun jobs(group: ReminderGroup): List<ReminderJob> = when (group) {
         // Meal windows: breakfast 8-10, lunch 12:30-2, dinner by 7-8:30 → remind at the window start.
         ReminderGroup.MEALS -> listOf(
-            ReminderJob("meal_breakfast", 8, 0, "🍳 Breakfast (8-10 am)", "Fuel up and log your breakfast.", tab = 2),
-            ReminderJob("meal_lunch", 12, 30, "🍽️ Lunch (12:30-2 pm)", "Time for lunch - log it to stay on target.", tab = 2),
-            ReminderJob("meal_dinner", 19, 0, "🌙 Dinner (7-8:30 pm)", "Aim to finish dinner by 8:30. Log your meal.", tab = 2),
+            ReminderJob("meal_wakeup", 6, 30, "☀️ Good morning!", "Start with warm water + soaked almonds. Gets your metabolism going.", tab = 2),
+            ReminderJob("meal_breakfast", 8, 0, "🍳 Breakfast time", "Fuel up: 3 boiled eggs + oats with flaxseed = 23g protein. Log it.", tab = 2),
+            ReminderJob("meal_midmorning", 10, 30, "🥜 Mid-morning snack", "Roasted chana + almonds or a fruit. Keep the protein coming.", tab = 2),
+            ReminderJob("meal_lunch", 12, 30, "🍽️ Lunch time", "Dal + roti + sabzi + curd. Aim for 40g protein this meal.", tab = 2),
+            ReminderJob("meal_evening", 16, 30, "🫘 Evening snack", "Soya chunks / makhana / sprouts. 15-20g protein before workout.", tab = 2),
+            ReminderJob("meal_dinner", 19, 30, "🌙 Dinner time", "Chicken/paneer/tofu + salad. Finish by 8:30. Log your meal.", tab = 2),
+            ReminderJob("meal_bedtime", 21, 30, "😴 Bedtime prep", "Haldi milk + isabgol if needed. No screens for better sleep.", tab = 0),
         )
         // Hydration nudges through waking hours (quiet hours 22:00-07:00 suppress any that land late).
         ReminderGroup.WATER -> listOf(9, 11, 13, 15, 17, 19).map { h ->

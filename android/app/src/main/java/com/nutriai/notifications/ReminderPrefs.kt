@@ -38,6 +38,17 @@ class ReminderPrefs @Inject constructor(
 
     suspend fun snapshot(): Map<ReminderGroup, Boolean> = settings.first()
 
+    // ---- User name for personalized notifications ----
+    private val nameKey = stringPreferencesKey("user_first_name")
+
+    val userName: Flow<String> = context.reminderStore.data.map { it[nameKey] ?: "" }
+
+    suspend fun getUserName(): String = context.reminderStore.data.first()[nameKey] ?: ""
+
+    suspend fun setUserName(name: String) {
+        context.reminderStore.edit { it[nameKey] = name }
+    }
+
     // ---- Workout pre-alert time (local) ----
     private val workoutHourKey = intPreferencesKey("workout_hour")
     private val workoutMinKey = intPreferencesKey("workout_min")

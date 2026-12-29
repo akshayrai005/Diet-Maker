@@ -48,6 +48,7 @@ class AppRepository @Inject constructor(
     suspend fun login(email: String, password: String): Result<Unit> = runCatching {
         val res = api.login(LoginRequest(email, password))
         tokenStore.save(res.tokens.accessToken, res.tokens.refreshToken)
+        runCatching { me().getOrNull()?.firstName?.let { reminderPrefs.setUserName(it) } }
     }
 
     /** Forgot-password step 1: verify email + DOB. Returns true if they match an account. */

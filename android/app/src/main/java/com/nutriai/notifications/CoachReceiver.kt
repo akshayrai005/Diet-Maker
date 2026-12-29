@@ -23,19 +23,24 @@ class CoachReceiver : BroadcastReceiver() {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
-    interface CoachEntryPoint { fun repository(): AppRepository }
+    interface CoachEntryPoint {
+        fun repository(): AppRepository
+        fun reminderPrefs(): ReminderPrefs
+    }
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val repo = EntryPointAccessors.fromApplication(context.applicationContext, CoachEntryPoint::class.java).repository()
+                val ep = EntryPointAccessors.fromApplication(context.applicationContext, CoachEntryPoint::class.java)
+                val repo = ep.repository()
+                val name = ep.reminderPrefs().getUserName().ifBlank { "champ" }
                 when (action) {
-                    CoachScheduler.ACTION_MIDDAY -> repo.dashboard().getOrNull()?.let { maybePostStarvation(context, it) }
-                    CoachScheduler.ACTION_SUMMARY -> repo.dashboard().getOrNull()?.let { postSummary(context, it) }
-                    CoachScheduler.ACTION_LATE_NIGHT -> postLateNight(context, repo.dashboard().getOrNull())
-                    CoachScheduler.ACTION_GYM_CHECK -> maybePostMissedGym(context, repo)
+                    CoachScheduler.ACTION_MIDDAY -> repo.dashboard().getOrNull()?.let { maybePostStarvation(context, it, name) }
+                    CoachScheduler.ACTION_SUMMARY -> repo.dashboard().getOrNull()?.let { postSummary(context, it, name) }
+                    CoachScheduler.ACTION_LATE_NIGHT -> postLateNight(context, repo.dashboard().getOrNull(), name)
+                    CoachScheduler.ACTION_GYM_CHECK -> maybePostMissedGym(context, repo, name)
                 }
             } finally {
                 // Re-arm tomorrow regardless of whether the fetch succeeded.
@@ -45,22 +50,22 @@ class CoachReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun maybePostStarvation(context: Context, dash: Dashboard) {
-        if (dash.fastingToday) return // fasting day - don't nag to eat.
+    private fun maybePostStarvation(context: Context, dash: Dashboard, name: String) {
+        if (dash.fastingToday) return
         val consumed = dash.calories.consumed
         if (consumed <= 1.0) {
             ReminderNotifier.post(
                 context,
                 jobKey = "coach_midday",
-                title = "🍽️ Have you eaten today?",
-                text = "Nothing logged yet. Skipping meals stalls muscle growth - eat something now, even a small snack, and log it.",
+                title = "🍽️ Hey $name, have you eaten today?",
+                text = "Nothing logged yet. Skipping meals stalls muscle growth — eat something now, even a small snack, and log it.",
                 notifId = "coach_midday".hashCode(),
                 tab = 2,
             )
         }
     }
 
-    private fun postSummary(context: Context, dash: Dashboard) {
+    private fun postSummary(context: Context, dash: Dashboard, name: String) {
         val proteinLeft = remaining(dash.protein.target, dash.protein.consumed)
         val kcalLeft = dash.calories.remaining ?: remaining(dash.calories.target, dash.calories.consumed)
         val waterLeftMl = remaining(dash.water.targetMl ?: dash.water.target, dash.water.consumedMl ?: dash.water.consumed)
@@ -86,7 +91,7 @@ class CoachReceiver : BroadcastReceiver() {
         ReminderNotifier.post(
             context,
             jobKey = "coach_summary",
-            title = "📊 Today's summary",
+            title = "📊 $name, here's your day",
             text = text,
             notifId = "coach_summary".hashCode(),
             tab = 0,
@@ -94,20 +99,20 @@ class CoachReceiver : BroadcastReceiver() {
     }
 
     /** Late-night nudge to keep the last meal light (skipped on a fast day). */
-    private fun postLateNight(context: Context, dash: Dashboard?) {
+    private fun postLateNight(context: Context, dash: Dashboard?, name: String) {
         if (dash?.fastingToday == true) return
         ReminderNotifier.post(
             context,
             jobKey = "coach_latenight",
-            title = "🌙 Eating late?",
-            text = "Keep it light this late - curd or eggs only, skip the roti. A heavy meal before bed hurts sleep and recovery.",
+            title = "🌙 $name, eating late?",
+            text = "Keep it light — curd or eggs only, skip the roti. A heavy meal before bed hurts sleep and recovery.",
             notifId = "coach_latenight".hashCode(),
             tab = 2,
         )
     }
 
     /** If today is a scheduled training day but no workout was logged, nudge a quick home session. */
-    private suspend fun maybePostMissedGym(context: Context, repo: AppRepository) {
+    private suspend fun maybePostMissedGym(context: Context, repo: AppRepository, name: String) {
         val env = repo.exercisePlanFull().getOrNull() ?: return
         val days = env.plan.days
         // Prefix match, not equality: a period day relabels to "Today · Period" (still today).
@@ -122,7 +127,7 @@ class CoachReceiver : BroadcastReceiver() {
         ReminderNotifier.post(
             context,
             jobKey = "coach_gym",
-            title = "🏋️ No workout logged today",
+            title = "🏋️ $name, no workout today?",
             text = "Even 3 sets of push-ups at home keep your progress going. Takes 5 minutes. 💪",
             notifId = "coach_gym".hashCode(),
             tab = 1,
