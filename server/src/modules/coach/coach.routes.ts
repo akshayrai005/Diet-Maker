@@ -9,6 +9,10 @@ import type { SensitiveData } from '../profile/profile.schemas';
 import { gatherUserContext } from '../rating/context';
 import { buildCoachBrief } from './coach.brief';
 import { generateDailySchedule, type Occupation } from './dailySchedule';
+import { generateComebackPlan } from './comebackProtocol';
+import { generateSickDayPlan, type SymptomLocation } from './sickDayMode';
+import { enrichExercise } from './advancedTechniques';
+import { generateFemaleWorkout, generateFemaleDiet, type FemaleProfile } from './femaleProtocol';
 
 export const coachRouter = Router();
 
@@ -140,5 +144,80 @@ coachRouter.get(
         heightCm: profile.heightCm,
       },
     });
+  }),
+);
+
+// ---- Comeback Protocol ----
+coachRouter.get(
+  '/coach/comeback',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const profile = await prisma.profile.findUnique({ where: { userId: req.user!.id } });
+    if (!profile || !profile.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<SensitiveData>(profile.sensitiveEnc);
+    const level = s.fitnessLevel ?? 'intermediate';
+
+    // Find days since last exercise log
+    const lastLog = await prisma.exerciseLog.findFirst({
+      where: { userId: req.user!.id },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    });
+    const daysOff = lastLog
+      ? Math.floor((Date.now() - new Date(lastLog.createdAt).getTime()) / 86400000)
+      : 30; // no logs = treat as long break
+
+    const plan = generateComebackPlan(daysOff, level);
+    res.json(plan);
+  }),
+);
+
+// ---- Sick Day Mode ----
+coachRouter.post(
+  '/coach/sick-day',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const { symptomLocation, daysSick = 1, hasFever = false } = req.body as {
+      symptomLocation: SymptomLocation;
+      daysSick?: number;
+      hasFever?: boolean;
+    };
+    if (!symptomLocation) throw new HttpError(400, 'symptomLocation required: above_neck | below_neck | fever');
+
+    const profile = await prisma.profile.findUnique({ where: { userId: req.user!.id } });
+    if (!profile || !profile.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<SensitiveData>(profile.sensitiveEnc);
+    const bw = s.currentWeightKg ?? 70;
+
+    const plan = generateSickDayPlan(symptomLocation, daysSick, hasFever, bw);
+    res.json(plan);
+  }),
+);
+
+// ---- Female Home Workout + Diet ----
+coachRouter.get(
+  '/coach/female-plan',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const profile = await prisma.profile.findUnique({ where: { userId: req.user!.id } });
+    if (!profile || !profile.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<SensitiveData>(profile.sensitiveEnc);
+    const { ageFromDob } = await import('../nutrition/calc.service');
+
+    const femaleProfile: FemaleProfile = {
+      bodyWeightKg: s.currentWeightKg ?? 60,
+      heightCm: profile.heightCm ?? 160,
+      age: ageFromDob(s.dob),
+      goal: (s.bodyGoal === 'muscular' ? 'strength' : s.bodyGoal === 'fatloss' ? 'fatloss' : 'toning') as any,
+      fitnessLevel: (s.fitnessLevel ?? 'beginner') as any,
+      equipment: s.exerciseLocation === 'gym' ? 'bands_dumbbells' : (req.query.equipment as any) ?? 'bands',
+      cycleDay: req.query.cycleDay ? parseInt(req.query.cycleDay as string) : undefined,
+    };
+
+    const workout = generateFemaleWorkout(femaleProfile);
+    const diet = generateFemaleDiet(femaleProfile);
+    const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { firstName: true } });
+
+    res.json({ workout, diet, firstName: user?.firstName ?? 'dear' });
   }),
 );

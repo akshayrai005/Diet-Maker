@@ -1624,3 +1624,72 @@ data class DailyScheduleResponse(
     val macros: PersonalMacros = PersonalMacros(),
     val physique: PhysiqueData = PhysiqueData(),
 )
+
+// ---- Comeback Protocol ----
+@Serializable
+data class ComebackDay(val dayNumber: Int = 0, val volumePct: Int = 100, val intensityPct: Int = 100, val focus: String = "", val notes: String = "")
+
+@Serializable
+data class ComebackPlan(
+    val daysOff: Int = 0,
+    val phase: String = "full",
+    val volumeMultiplier: Double = 1.0,
+    val intensityMultiplier: Double = 1.0,
+    val rampDays: Int = 0,
+    val dailyPlan: List<ComebackDay> = emptyList(),
+    val nutritionAdjustments: List<String> = emptyList(),
+    val warnings: List<String> = emptyList(),
+    val motivationalNote: String = "",
+)
+
+// ---- Sick Day Mode ----
+@Serializable
+data class SickMeal(val time: String = "", val meal: String = "", val why: String = "")
+
+@Serializable
+data class SickNutrition(
+    val calorieAdjustment: String = "",
+    val proteinTarget: String = "",
+    val hydrationTarget: String = "",
+    val eatMore: List<String> = emptyList(),
+    val avoid: List<String> = emptyList(),
+    val supplements: List<String> = emptyList(),
+    val meals: List<SickMeal> = emptyList(),
+)
+
+@Serializable
+data class ReturnProtocol(val waitDays: Int = 0, val rampDays: Int = 0, val steps: List<String> = emptyList())
+
+@Serializable
+data class SickDayPlan(
+    val canTrain: Boolean = false,
+    val trainingAdvice: String = "",
+    val volumeMultiplier: Double = 0.0,
+    val intensityMultiplier: Double = 0.0,
+    val maxDurationMin: Int = 0,
+    val exerciseRestrictions: List<String> = emptyList(),
+    val allowedExercises: List<String> = emptyList(),
+    val nutritionPlan: SickNutrition = SickNutrition(),
+    val recoveryTips: List<String> = emptyList(),
+    val whenToSeeDoctor: List<String> = emptyList(),
+    val returnProtocol: ReturnProtocol = ReturnProtocol(),
+)
+
+@Serializable
+data class SickDayRequest(val symptomLocation: String, val daysSick: Int = 1, val hasFever: Boolean = false)
+
+// ---- Female Protocol ----
+@Serializable
+data class FemaleExercise(val name: String = "", val sets: Int = 0, val reps: String = "", val cue: String = "", val equipment: String = "", val targetMuscle: String = "", val modification: String? = null)
+
+@Serializable
+data class FemaleWorkoutDay(val focus: String = "", val exercises: List<FemaleExercise> = emptyList(), val duration: String = "", val cycleNote: String? = null, val warmup: List<String> = emptyList(), val cooldown: List<String> = emptyList())
+
+@Serializable
+data class FemaleMeal(val time: String = "", val slot: String = "", val meal: String = "", val kcal: Int = 0, val proteinG: Int = 0)
+
+@Serializable
+data class FemaleDietPlan(val dailyKcal: Int = 0, val proteinG: Int = 0, val carbG: Int = 0, val fatG: Int = 0, val meals: List<FemaleMeal> = emptyList(), val tips: List<String> = emptyList(), val avoid: List<String> = emptyList())
+
+@Serializable
+data class FemalePlanResponse(val workout: List<FemaleWorkoutDay> = emptyList(), val diet: FemaleDietPlan = FemaleDietPlan(), val firstName: String = "")

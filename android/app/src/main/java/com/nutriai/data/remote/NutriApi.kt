@@ -133,6 +133,15 @@ interface NutriApi {
     @GET("coach/schedule")
     suspend fun dailySchedule(): com.nutriai.data.remote.dto.DailyScheduleResponse
 
+    @GET("coach/comeback")
+    suspend fun comebackPlan(): com.nutriai.data.remote.dto.ComebackPlan
+
+    @retrofit2.http.POST("coach/sick-day")
+    suspend fun sickDayPlan(@retrofit2.http.Body body: com.nutriai.data.remote.dto.SickDayRequest): com.nutriai.data.remote.dto.SickDayPlan
+
+    @GET("coach/female-plan")
+    suspend fun femalePlan(@retrofit2.http.Query("cycleDay") cycleDay: Int? = null, @retrofit2.http.Query("equipment") equipment: String? = null): com.nutriai.data.remote.dto.FemalePlanResponse
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 
