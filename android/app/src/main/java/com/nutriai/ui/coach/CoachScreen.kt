@@ -58,10 +58,18 @@ import com.nutriai.ui.theme.Spacing
 private val Sharp = RoundedCornerShape(8.dp)
 
 private val QuickSuggestions = listOf(
-    "How much protein?",
+    "What should I eat now?",
+    "How much protein today?",
+    "Best exercise for abs?",
     "Can I eat rice?",
-    "Weight-loss pace?",
-    "Is this meal healthy?",
+    "How to reduce belly fat?",
+    "I skipped 3 days, restart plan?",
+    "Am I on track this week?",
+    "Best chest exercise at home?",
+    "What to avoid for gas?",
+    "How to increase forearm size?",
+    "I feel tired, what to eat?",
+    "Shoulder workout for mass?",
 )
 
 @Composable

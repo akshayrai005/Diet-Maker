@@ -70,6 +70,7 @@ private val GROUPS = listOf(
             ProfileItem("body", "📸", "Body", "Body check photos", NutritionColor),
             ProfileItem("physique", "🏋️", "Body type", "Current vs. goal physique", MovementColor),
             ProfileItem("vitals", "❤️", "Vitals", "Heart rate, sleep, stress", KaizenCoral),
+            ProfileItem("wearable", "⌚", "Wearable", "Smartwatch & fitness band data", HydrationColor),
             ProfileItem("history", "📜", "History", "Past logs & trends", BrandGreen),
         ),
     ),
@@ -79,7 +80,7 @@ private val GROUPS = listOf(
             ProfileItem("dayplan", "⏰", "Day Plan", "Full daily schedule: wake → sleep", KaizenCoral),
             ProfileItem("foodcheck", "🔍", "Food Check", "Search any food — eat or avoid?", NutritionColor),
             ProfileItem("plan", "📅", "Plan", "Plan tomorrow's food & workout", MovementColor),
-            ProfileItem("coach", "🤖", "Coach", "Chat with your coach", KaizenLavender),
+            ProfileItem("coach", "🤖", "AI Coach Chat", "Ask anything — diet, exercise, health", KaizenLavender),
             ProfileItem("checkin", "⚖️", "Check-in", "Weekly weigh-in", BrandGreen),
             ProfileItem("grocery", "🛒", "Grocery", "Shopping list from your plan", NutritionColor),
             ProfileItem("office", "🏢", "Office", "Work-day eating & routine", RecoveryColor),
@@ -200,6 +201,7 @@ fun MoreScreen(
                 "watertracker" -> com.nutriai.ui.schedule.WaterTrackerScreen()
                 "exercisesettings" -> com.nutriai.ui.schedule.ExerciseSettingsScreen()
                 "social" -> com.nutriai.ui.social.SocialScreen()
+                "wearable" -> com.nutriai.ui.wearable.WearableScreen()
                 "settings" -> SettingsScreen(
                     onEditProfile = onEditProfile,
                     onLoggedOut = onLoggedOut,
