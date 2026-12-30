@@ -673,6 +673,72 @@ class AppRepository @Inject constructor(
     suspend fun checkRedFlags(text: String): Result<com.nutriai.data.remote.dto.RedFlagResponse> =
         runCatching { api.redFlags(com.nutriai.data.remote.dto.RedFlagRequest(text)) }
 
+    // ---- Offline sync ----
+    /**
+     * Replays an action that was queued while offline.
+     * Returns true if the server accepted it.
+     */
+    suspend fun replayOfflineAction(action: String, endpoint: String, payload: String): Boolean {
+        return runCatching {
+            when (action) {
+                "log_food" -> {
+                    val req = json.decodeFromString(FoodLogRequest.serializer(), payload)
+                    api.logFood(req)
+                }
+                "log_water" -> {
+                    val req = json.decodeFromString(WaterLogRequest.serializer(), payload)
+                    api.logWater(req)
+                }
+                "log_exercise" -> {
+                    val req = json.decodeFromString(com.nutriai.data.remote.dto.ExerciseLogRequest.serializer(), payload)
+                    api.logExercise(req)
+                }
+                "log_body_metric" -> {
+                    val req = json.decodeFromString(com.nutriai.data.remote.dto.BodyMetricRequest.serializer(), payload)
+                    api.logBodyMetric(req)
+                }
+                "toggle_habit" -> {
+                    val parts = payload.split("|")
+                    api.toggleHabit(parts[0], com.nutriai.data.remote.dto.HabitToggleRequest(parts[1].toBoolean()))
+                }
+                "checkin" -> {
+                    val req = json.decodeFromString(com.nutriai.data.remote.dto.CheckinRequest.serializer(), payload)
+                    api.createCheckin(req)
+                }
+                else -> throw IllegalArgumentException("Unknown offline action: $action")
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    /** Queue an action for offline sync. WorkManager will drain it when network returns. */
+    suspend fun queueOfflineAction(action: String, endpoint: String, payload: String) {
+        cacheDao.enqueue(
+            com.nutriai.data.local.cache.SyncQueueEntry(
+                action = action,
+                endpoint = endpoint,
+                payload = payload,
+            ),
+        )
+    }
+
+    suspend fun pendingSyncCount(): Int = cacheDao.pendingSyncCount()
+
+    /** Cache-first exercise plan. */
+    suspend fun exercisePlanCached(soreness: Int? = null): Result<com.nutriai.data.remote.dto.WeeklyWorkout> {
+        val r = exercisePlan(soreness)
+        if (r.isSuccess) {
+            runCatching {
+                cacheDao.put(CacheEntry("exercisePlan", json.encodeToString(com.nutriai.data.remote.dto.WeeklyWorkout.serializer(), r.getOrThrow()), System.currentTimeMillis()))
+            }
+            return r
+        }
+        val cached = runCatching {
+            cacheDao.get("exercisePlan")?.let { json.decodeFromString(com.nutriai.data.remote.dto.WeeklyWorkout.serializer(), it.json) }
+        }.getOrNull()
+        return if (cached != null) Result.success(cached) else r
+    }
+
     suspend fun deleteAccount(): Result<Unit> = runCatching { api.deleteAccount() }
 
     suspend fun me(): Result<com.nutriai.data.remote.dto.PublicUser> = runCatching { api.me().user }

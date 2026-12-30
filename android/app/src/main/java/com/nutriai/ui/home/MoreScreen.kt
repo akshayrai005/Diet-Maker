@@ -93,6 +93,7 @@ private val GROUPS = listOf(
             ProfileItem("onerm", "🏋️", "1RM Calculator", "Estimate your one-rep max", KaizenCoral),
             ProfileItem("exercisehistory", "📈", "Exercise History", "Track progression per exercise", NutritionColor),
             ProfileItem("formguide", "📖", "Form Guide", "Proper form with animated demos", KaizenLavender),
+            ProfileItem("exercisesettings", "⚙️", "Exercise Settings", "Workout time, rest days, rest timer", BrandGreen),
         ),
     ),
     ProfileGroup(
@@ -101,6 +102,7 @@ private val GROUPS = listOf(
             ProfileItem("photocompare", "📸", "Before / After", "Side-by-side progress photos", KaizenLavender),
             ProfileItem("recovery", "🔋", "Recovery Dashboard", "Sleep, muscle recovery, deficit tracking", MovementColor),
             ProfileItem("shareprogress", "📤", "Share Progress", "Share your transformation journey", KaizenCoral),
+            ProfileItem("watertracker", "💧", "Water Tracker", "Track daily hydration with ring chart", HydrationColor),
         ),
     ),
     ProfileGroup(
@@ -191,6 +193,8 @@ fun MoreScreen(
                 "formguide" -> com.nutriai.ui.move.FormGuideScreen()
                 "recovery" -> com.nutriai.ui.schedule.RecoveryScreen()
                 "shareprogress" -> com.nutriai.ui.schedule.ShareProgressScreen()
+                "watertracker" -> com.nutriai.ui.schedule.WaterTrackerScreen()
+                "exercisesettings" -> com.nutriai.ui.schedule.ExerciseSettingsScreen()
                 "settings" -> SettingsScreen(
                     onEditProfile = onEditProfile,
                     onLoggedOut = onLoggedOut,
