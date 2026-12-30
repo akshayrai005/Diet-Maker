@@ -137,6 +137,31 @@ fun ExerciseDemo(
                         weights = listOf(1f),
                         title = "🛡️ Safety", accent = com.nutriai.ui.theme.AppPalette.stop(0), startExpanded = false,
                     )
+                    val gripTip = remember(name) { GripAdaptation.forExercise(name) }
+                    if (gripTip != null) {
+                        BorderedTable(
+                            headers = listOf("Adaptation"),
+                            rows = listOf(listOf(gripTip)),
+                            weights = listOf(1f),
+                            title = "🤲 Grip / Form Adaptation", accent = Color(0xFF7C4DFF), startExpanded = true,
+                        )
+                    }
+                    val ytLink = remember(name) { YouTubeTutorials.forExercise(name) }
+                    if (ytLink != null) {
+                        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0xFFFF0000).copy(alpha = 0.1f))
+                                .clickable { uriHandler.openUri(ytLink.second) }.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text("▶️", fontSize = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp))
+                            Column {
+                                Text("Watch Tutorial", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFFCC0000))
+                                Text(ytLink.first, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                     Text(
                         if (specificSteps != null) "General guidance, not medical advice. Steps: exercise-library dataset. Demo GIFs: ExerciseGymGifsDB." else "General guidance, not medical advice. Demo GIFs: free community set (ExerciseGymGifsDB).",
                         style = MaterialTheme.typography.labelSmall,

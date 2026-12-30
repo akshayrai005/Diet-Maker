@@ -407,7 +407,10 @@ private fun TimelineBlock(block: ScheduleBlock) {
                     if (!block.exercises.isNullOrEmpty()) {
                         Spacer(Modifier.height(4.dp))
                         block.exercises!!.take(6).forEach { ex ->
-                            Text("• ${ex.name}: ${ex.sets}×${ex.reps}", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                com.nutriai.ui.move.ExerciseDemo(name = ex.name, muscleGroup = ex.muscleGroup, sizeDp = 32)
+                                Text("${ex.name}: ${ex.sets}×${ex.reps}", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
