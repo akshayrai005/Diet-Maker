@@ -81,15 +81,28 @@ private fun FriendsTab(vm: SocialViewModel) {
     val searchResults = remember { mutableStateListOf<Map<String, Any?>>() }
     val friends = remember { mutableStateListOf<Map<String, Any?>>() }
     val requests = remember { mutableStateListOf<Map<String, Any?>>() }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        vm.repository.friends().getOrNull()?.let { data ->
-            (data["friends"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { friends.addAll(it) }
+        loading = true
+        val friendsResult = vm.repository.friends()
+        val requestsResult = vm.repository.friendRequests()
+        if (friendsResult.isFailure && requestsResult.isFailure) {
+            error = "Could not load friends. Check your connection."
+        } else {
+            friendsResult.getOrNull()?.let { data ->
+                (data["friends"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { friends.addAll(it) }
+            }
+            requestsResult.getOrNull()?.let { data ->
+                (data["requests"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { requests.addAll(it) }
+            }
         }
-        vm.repository.friendRequests().getOrNull()?.let { data ->
-            (data["requests"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { requests.addAll(it) }
-        }
+        loading = false
     }
+
+    if (loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator() }; return }
+    if (error != null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("⚠️", fontSize = 36.sp); Text(error!!, style = MaterialTheme.typography.bodyMedium); Button(onClick = { error = null; loading = true }) { Text("Retry") } } }; return }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
