@@ -24,6 +24,7 @@ splashscreen = "1.0.1"
 camerax = "1.4.1"
 mlkitBarcode = "17.3.0"
 accompanistPermissions = "0.36.0"
+media3 = "1.5.1"
 firebaseBom = "33.7.0"
 junit = "4.13.2"
 junitExt = "1.2.1"
@@ -80,6 +81,8 @@ mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning"
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissions" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging-ktx" }
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitExt" }

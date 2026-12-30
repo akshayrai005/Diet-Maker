@@ -593,8 +593,15 @@ class AppRepository @Inject constructor(
     suspend fun vitalSeries(type: String, rangeDays: Int? = null): Result<com.nutriai.data.remote.dto.VitalSeries> =
         runCatching { api.vitalSeries(type, rangeDays) }
 
-    suspend fun vitalsSummary(): Result<com.nutriai.data.remote.dto.VitalsSummaryResponse> =
-        runCatching { api.vitalsSummary() }
+    suspend fun vitalsSummary(): Result<com.nutriai.data.remote.dto.VitalsSummaryResponse> {
+        val r = runCatching { api.vitalsSummary() }
+        if (r.isSuccess) {
+            runCatching { cacheDao.put(CacheEntry("vitalsSummary", json.encodeToString(com.nutriai.data.remote.dto.VitalsSummaryResponse.serializer(), r.getOrThrow()), System.currentTimeMillis())) }
+            return r
+        }
+        val cached = runCatching { cacheDao.get("vitalsSummary")?.let { json.decodeFromString(com.nutriai.data.remote.dto.VitalsSummaryResponse.serializer(), it.json) } }.getOrNull()
+        return if (cached != null) Result.success(cached) else r
+    }
 
     // ---- Medications & supplements ----
     suspend fun medications(): Result<com.nutriai.data.remote.dto.MedicationsEnvelope> =
@@ -630,8 +637,16 @@ class AppRepository @Inject constructor(
     ): Result<com.nutriai.data.remote.dto.BodyMetricResponse> =
         runCatching { api.logBodyMetric(body) }
 
-    suspend fun bodyMetrics(range: Int? = null): Result<com.nutriai.data.remote.dto.BodySeries> =
-        runCatching { api.bodyMetrics(range) }
+    suspend fun bodyMetrics(range: Int? = null): Result<com.nutriai.data.remote.dto.BodySeries> {
+        val key = "bodyMetrics_${range ?: "all"}"
+        val r = runCatching { api.bodyMetrics(range) }
+        if (r.isSuccess) {
+            runCatching { cacheDao.put(CacheEntry(key, json.encodeToString(com.nutriai.data.remote.dto.BodySeries.serializer(), r.getOrThrow()), System.currentTimeMillis())) }
+            return r
+        }
+        val cached = runCatching { cacheDao.get(key)?.let { json.decodeFromString(com.nutriai.data.remote.dto.BodySeries.serializer(), it.json) } }.getOrNull()
+        return if (cached != null) Result.success(cached) else r
+    }
 
     suspend fun deleteBodyMetric(id: String): Result<Unit> =
         runCatching { api.deleteBodyMetric(id); Unit }
