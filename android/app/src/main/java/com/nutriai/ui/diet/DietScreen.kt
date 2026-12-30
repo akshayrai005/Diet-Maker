@@ -61,7 +61,16 @@ private val Sharp = 8.dp
 class DietSummaryViewModel @Inject constructor(private val repository: AppRepository) : ViewModel() {
     private val _dashboard = MutableStateFlow<Dashboard?>(null)
     val dashboard: StateFlow<Dashboard?> = _dashboard.asStateFlow()
-    fun load() { viewModelScope.launch { _dashboard.value = repository.dashboard().getOrNull() } }
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+    fun load() { viewModelScope.launch {
+        _isLoading.value = true; _error.value = null
+        val r = repository.dashboard()
+        if (r.isSuccess) _dashboard.value = r.getOrNull() else _error.value = "Could not load — tap to retry"
+        _isLoading.value = false
+    } }
     fun addWater() { viewModelScope.launch { repository.logWater(250); load() } }
 }
 
@@ -79,11 +88,21 @@ fun DietScreen(
     // Back goes from Log / Recipes to Today before it leaves the Nutrition tab.
     androidx.activity.compose.BackHandler(enabled = section != 0) { section = 0 }
     val dashboard by summaryViewModel.dashboard.collectAsStateWithLifecycle()
+    val isLoading by summaryViewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMsg by summaryViewModel.error.collectAsStateWithLifecycle()
     val refreshAfterLog: () -> Unit = { summaryViewModel.load(); logFoodViewModel.loadToday() }
 
     LaunchedEffect(Unit) { summaryViewModel.load() }
 
     Column(modifier.fillMaxSize()) {
+        if (errorMsg != null && dashboard == null) {
+            com.nutriai.ui.common.ErrorScreen(message = errorMsg ?: "Something went wrong", onRetry = { summaryViewModel.load() })
+            return
+        }
+        if (isLoading && dashboard == null) {
+            com.nutriai.ui.common.LoadingScreen()
+            return
+        }
         // ── Slim gradient header with calorie info ──
         dashboard?.let { d ->
             val cal = d.calories
