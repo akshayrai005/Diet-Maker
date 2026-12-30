@@ -3,6 +3,7 @@ package com.nutriai.ui.home
 import com.nutriai.ui.theme.SpectrumBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -276,10 +277,11 @@ private fun ProfileMenu(modifier: Modifier = Modifier, onSelect: (String) -> Uni
 
 @Composable
 private fun ProfileMenuRow(item: ProfileItem, onClick: () -> Unit) {
+    val view = LocalView.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK); onClick() }
             .padding(horizontal = Spacing.md, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,

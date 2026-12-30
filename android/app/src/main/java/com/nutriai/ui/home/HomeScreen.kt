@@ -149,6 +149,10 @@ fun HomeScreen(
             navController = navController,
             startDestination = "today",
             modifier = Modifier.fillMaxSize().padding(padding),
+            enterTransition = { androidx.compose.animation.fadeIn(tween(200)) + androidx.compose.animation.slideInHorizontally(tween(200)) { it / 6 } },
+            exitTransition = { androidx.compose.animation.fadeOut(tween(150)) },
+            popEnterTransition = { androidx.compose.animation.fadeIn(tween(200)) + androidx.compose.animation.slideInHorizontally(tween(200)) { -it / 6 } },
+            popExitTransition = { androidx.compose.animation.fadeOut(tween(150)) },
         ) {
             composable("today") {
                 DashboardTab(

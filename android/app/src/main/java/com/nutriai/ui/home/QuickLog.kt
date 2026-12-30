@@ -27,7 +27,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import android.view.HapticFeedbackConstants
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -347,10 +349,11 @@ fun QuickLogSheet(
 
 @Composable
 private fun QuickActionCard(emoji: String, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
     Card(
         modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); onClick() }
             .heightIn(min = 64.dp)
             .semantics { contentDescription = title },
         shape = RoundedCornerShape(14.dp),
@@ -365,11 +368,12 @@ private fun QuickActionCard(emoji: String, title: String, subtitle: String, modi
 
 @Composable
 private fun QuickRow(emoji: String, title: String, subtitle: String, onClick: () -> Unit) {
+    val view = LocalView.current
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
+            .clickable { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); onClick() }
             .heightIn(min = 52.dp)
             .padding(vertical = 8.dp, horizontal = 4.dp)
             .semantics { contentDescription = "Log $title" },
