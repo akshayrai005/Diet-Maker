@@ -270,11 +270,10 @@ coachRouter.get(
     for (const ci of checkIns) {
       const date = ci.createdAt.toISOString().slice(0, 10);
       const day = dayMap.get(date);
-      const d = ci.data as any;
-      if (day && d) {
-        day.sleepHours = d.sleepHours ?? day.sleepHours;
-        day.moodScore = d.energyLevel ?? day.moodScore;
-        day.soreness = d.soreness ?? day.soreness;
+      if (day) {
+        day.sleepHours = ci.sleepHours ?? day.sleepHours;
+        day.moodScore = ci.energy ?? day.moodScore;
+        day.soreness = ci.pain ?? day.soreness;
       }
     }
 
@@ -307,9 +306,8 @@ coachRouter.get(
     ]);
 
     const result = checkDeloadNeeded(
-      userId,
-      exerciseLogs.map((l: any) => ({ date: l.createdAt.toISOString().slice(0, 10), entry: { exerciseName: l.exerciseName, sets: l.sets, reps: l.reps, weightKg: l.weightKg } })),
-      checkIns.map((c: any) => ({ date: c.createdAt.toISOString().slice(0, 10), data: c.data as any })),
+      exerciseLogs.map(l => ({ exerciseName: l.exerciseName, sets: l.sets, reps: l.reps, weightKg: l.weightKg, performedAt: l.createdAt.toISOString() })),
+      checkIns.map(c => ({ createdAt: c.createdAt.toISOString(), soreness: c.pain })),
     );
     res.json(result);
   }),
@@ -372,10 +370,10 @@ coachRouter.get(
 
     const calc = (calcSnap?.result ?? {}) as { dailyKcal?: number; proteinG?: number };
 
-    const sleepData: SleepData[] = checkIns.map(c => {
-      const d = c.data as any;
-      return { date: c.createdAt.toISOString().slice(0, 10), hoursSlept: d?.sleepHours ?? 7 };
-    });
+    const sleepData: SleepData[] = checkIns.map(c => ({
+      date: c.createdAt.toISOString().slice(0, 10),
+      hoursSlept: c.sleepHours ?? 7,
+    }));
 
     const workouts: WorkoutData[] = exerciseLogs.map(l => ({
       date: l.createdAt.toISOString().slice(0, 10),
