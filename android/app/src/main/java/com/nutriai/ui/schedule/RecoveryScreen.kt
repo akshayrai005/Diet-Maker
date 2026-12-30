@@ -25,6 +25,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
 private val Sharp = RoundedCornerShape(0.dp)
@@ -52,42 +59,41 @@ class RecoveryViewModel @Inject constructor(private val repository: AppRepositor
         _state.value = _state.value.copy(loading = true)
         viewModelScope.launch {
             repository.recoveryReport().fold(
-                onSuccess = { data ->
-                    val m = data as? Map<*, *> ?: return@fold
-                    val sl = m["sleep"] as? Map<*, *>
-                    val def = m["deficit"] as? Map<*, *>
-                    val muscles = (m["muscles"] as? List<*>)?.mapNotNull { item ->
-                        val im = item as? Map<*, *> ?: return@mapNotNull null
+                onSuccess = { m ->
+                    val sl = m["sleep"]?.jsonObject
+                    val def = m["deficit"]?.jsonObject
+                    val muscles = m["muscles"]?.jsonArray?.mapNotNull { item ->
+                        val im = item.jsonObject
                         MuscleStatus(
-                            group = im["group"] as? String ?: "",
-                            status = im["status"] as? String ?: "",
-                            hoursSince = (im["hoursSince"] as? Number)?.toInt() ?: 0,
-                            readyIn = (im["readyIn"] as? Number)?.toInt() ?: 0,
-                            color = im["color"] as? String ?: "#888",
+                            group = im["group"]?.jsonPrimitive?.contentOrNull ?: "",
+                            status = im["status"]?.jsonPrimitive?.contentOrNull ?: "",
+                            hoursSince = im["hoursSince"]?.jsonPrimitive?.intOrNull ?: 0,
+                            readyIn = im["readyIn"]?.jsonPrimitive?.intOrNull ?: 0,
+                            color = im["color"]?.jsonPrimitive?.contentOrNull ?: "#888",
                         )
                     } ?: emptyList()
                     _state.value = RecoveryState(
                         loading = false,
-                        overallRecovery = (m["overallRecovery"] as? Number)?.toInt() ?: 0,
+                        overallRecovery = m["overallRecovery"]?.jsonPrimitive?.intOrNull ?: 0,
                         sleep = SleepInfo(
-                            score = (sl?.get("score") as? Number)?.toInt() ?: 0,
-                            grade = sl?.get("grade") as? String ?: "?",
-                            avgHours = (sl?.get("avgHours") as? Number)?.toDouble() ?: 0.0,
-                            consistency = (sl?.get("consistency") as? Number)?.toInt() ?: 0,
-                            debtHours = (sl?.get("debtHours") as? Number)?.toDouble() ?: 0.0,
-                            recommendation = sl?.get("recommendation") as? String ?: "",
+                            score = sl?.get("score")?.jsonPrimitive?.intOrNull ?: 0,
+                            grade = sl?.get("grade")?.jsonPrimitive?.contentOrNull ?: "?",
+                            avgHours = sl?.get("avgHours")?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                            consistency = sl?.get("consistency")?.jsonPrimitive?.intOrNull ?: 0,
+                            debtHours = sl?.get("debtHours")?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                            recommendation = sl?.get("recommendation")?.jsonPrimitive?.contentOrNull ?: "",
                         ),
                         muscles = muscles,
                         deficit = DeficitInfo(
-                            score = (def?.get("score") as? Number)?.toInt() ?: 0,
-                            avgDeficit = (def?.get("avgDeficit") as? Number)?.toInt() ?: 0,
-                            daysOnTarget = (def?.get("daysOnTarget") as? Number)?.toInt() ?: 0,
-                            daysOver = (def?.get("daysOver") as? Number)?.toInt() ?: 0,
-                            weeklyTrend = def?.get("weeklyTrend") as? String ?: "maintaining",
-                            projectedWeeklyLossKg = (def?.get("projectedWeeklyLossKg") as? Number)?.toDouble() ?: 0.0,
-                            proteinAdherence = (def?.get("proteinAdherence") as? Number)?.toInt() ?: 0,
+                            score = def?.get("score")?.jsonPrimitive?.intOrNull ?: 0,
+                            avgDeficit = def?.get("avgDeficit")?.jsonPrimitive?.intOrNull ?: 0,
+                            daysOnTarget = def?.get("daysOnTarget")?.jsonPrimitive?.intOrNull ?: 0,
+                            daysOver = def?.get("daysOver")?.jsonPrimitive?.intOrNull ?: 0,
+                            weeklyTrend = def?.get("weeklyTrend")?.jsonPrimitive?.contentOrNull ?: "maintaining",
+                            projectedWeeklyLossKg = def?.get("projectedWeeklyLossKg")?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                            proteinAdherence = def?.get("proteinAdherence")?.jsonPrimitive?.intOrNull ?: 0,
                         ),
-                        tips = (m["tips"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                        tips = m["tips"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList(),
                     )
                 },
                 onFailure = { _state.value = _state.value.copy(loading = false, error = it.message) },

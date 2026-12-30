@@ -13,7 +13,7 @@ socialRouter.get('/social/search', async (req, res) => {
   try {
     const q = (req.query.q as string || '').trim();
     if (q.length < 3) return res.json({ users: [] });
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const users = await prisma.user.findMany({
       where: {
         AND: [
@@ -35,7 +35,7 @@ socialRouter.get('/social/search', async (req, res) => {
 // Send friend request
 socialRouter.post('/social/friend-request', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const { receiverId } = req.body;
     if (!receiverId || receiverId === userId) return res.status(400).json({ error: 'Invalid' });
     const existing = await prisma.friendship.findFirst({
@@ -53,7 +53,7 @@ socialRouter.post('/social/friend-request', async (req, res) => {
 // Accept/reject friend request
 socialRouter.put('/social/friend-request/:id', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const { status } = req.body; // accepted | blocked
     const f = await prisma.friendship.update({
       where: { id: req.params.id, receiverId: userId },
@@ -66,7 +66,7 @@ socialRouter.put('/social/friend-request/:id', async (req, res) => {
 // My friends list
 socialRouter.get('/social/friends', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const friendships = await prisma.friendship.findMany({
       where: {
         OR: [{ senderId: userId }, { receiverId: userId }],
@@ -85,7 +85,7 @@ socialRouter.get('/social/friends', async (req, res) => {
 // Pending requests
 socialRouter.get('/social/requests', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const requests = await prisma.friendship.findMany({
       where: { receiverId: userId, status: 'pending' },
       include: { sender: { select: { id: true, firstName: true, lastName: true } } },
@@ -97,7 +97,7 @@ socialRouter.get('/social/requests', async (req, res) => {
 // Remove friend
 socialRouter.delete('/social/friend/:id', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     await prisma.friendship.deleteMany({
       where: {
         OR: [
@@ -115,7 +115,7 @@ socialRouter.delete('/social/friend/:id', async (req, res) => {
 // Create challenge
 socialRouter.post('/social/challenge', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const { title, description, type, targetValue, unit, durationDays, inviteIds } = req.body;
     const start = new Date();
     const end = new Date(start.getTime() + (durationDays || 7) * 86400000);
@@ -138,7 +138,7 @@ socialRouter.post('/social/challenge', async (req, res) => {
 // My challenges (active)
 socialRouter.get('/social/challenges', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const challenges = await prisma.challenge.findMany({
       where: {
         participants: { some: { userId } },
@@ -159,7 +159,7 @@ socialRouter.get('/social/challenges', async (req, res) => {
 // Update my progress in a challenge
 socialRouter.put('/social/challenge/:id/progress', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const { value } = req.body;
     const p = await prisma.challengeParticipant.update({
       where: { challengeId_userId: { challengeId: req.params.id, userId } },
@@ -185,7 +185,7 @@ socialRouter.put('/social/challenge/:id/progress', async (req, res) => {
 // Weekly leaderboard among friends (based on discipline score, workouts, protein)
 socialRouter.get('/social/leaderboard', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     // Get friend IDs
     const friendships = await prisma.friendship.findMany({
       where: { OR: [{ senderId: userId }, { receiverId: userId }], status: 'accepted' },
@@ -227,7 +227,7 @@ socialRouter.get('/social/leaderboard', async (req, res) => {
 // Get a partner workout — synced exercises for two people
 socialRouter.get('/social/partner-workout/:partnerId', async (req, res) => {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user.id;
     const partnerId = req.params.partnerId;
 
     // Build a partner workout — alternating sets, spotter cues

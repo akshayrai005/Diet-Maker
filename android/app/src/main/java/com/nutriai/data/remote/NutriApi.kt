@@ -23,6 +23,7 @@ import com.nutriai.data.remote.dto.ProfileUpsertRequest
 import com.nutriai.data.remote.dto.RegisterRequest
 import com.nutriai.data.remote.dto.ReportEnvelope
 import com.nutriai.data.remote.dto.WaterLogRequest
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -143,62 +144,62 @@ interface NutriApi {
     suspend fun femalePlan(@retrofit2.http.Query("cycleDay") cycleDay: Int? = null, @retrofit2.http.Query("equipment") equipment: String? = null): com.nutriai.data.remote.dto.FemalePlanResponse
 
     @GET("coach/weekly-review")
-    suspend fun weeklyReview(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun weeklyReview(): JsonObject
 
     @GET("coach/deload-check")
-    suspend fun deloadCheck(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun deloadCheck(): JsonObject
 
     @GET("coach/exercise-history/names")
-    suspend fun exerciseHistoryNames(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun exerciseHistoryNames(): JsonObject
 
     @GET("coach/exercise-history/{name}")
-    suspend fun exerciseHistoryForName(@retrofit2.http.Path("name") name: String): List<Map<String, @JvmSuppressWildcards Any?>>
+    suspend fun exerciseHistoryForName(@retrofit2.http.Path("name") name: String): List<JsonObject>
 
     @GET("coach/recovery")
-    suspend fun recoveryReport(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun recoveryReport(): JsonObject
 
     @POST("fcm/register")
-    suspend fun registerFcmToken(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun registerFcmToken(@Body body: JsonObject): JsonObject
 
     @retrofit2.http.HTTP(method = "DELETE", path = "fcm/unregister", hasBody = true)
-    suspend fun unregisterFcmToken(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun unregisterFcmToken(@Body body: JsonObject): JsonObject
 
     @POST("fcm/test")
-    suspend fun testFcmPush(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun testFcmPush(): JsonObject
 
     // ---- Social ----
     @GET("social/search")
-    suspend fun socialSearch(@Query("q") q: String): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun socialSearch(@Query("q") q: String): JsonObject
 
     @POST("social/friend-request")
-    suspend fun sendFriendRequest(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun sendFriendRequest(@Body body: JsonObject): JsonObject
 
     @PUT("social/friend-request/{id}")
-    suspend fun respondFriendRequest(@Path("id") id: String, @Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun respondFriendRequest(@Path("id") id: String, @Body body: JsonObject): JsonObject
 
     @GET("social/friends")
-    suspend fun friends(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun friends(): JsonObject
 
     @GET("social/requests")
-    suspend fun friendRequests(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun friendRequests(): JsonObject
 
     @retrofit2.http.DELETE("social/friend/{id}")
-    suspend fun removeFriend(@Path("id") id: String): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun removeFriend(@Path("id") id: String): JsonObject
 
     @POST("social/challenge")
-    suspend fun createChallenge(@Body body: Map<String, @JvmSuppressWildcards Any?>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun createChallenge(@Body body: JsonObject): JsonObject
 
     @GET("social/challenges")
-    suspend fun challenges(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun challenges(): JsonObject
 
     @PUT("social/challenge/{id}/progress")
-    suspend fun updateChallengeProgress(@Path("id") id: String, @Body body: Map<String, Double>): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun updateChallengeProgress(@Path("id") id: String, @Body body: JsonObject): JsonObject
 
     @GET("social/leaderboard")
-    suspend fun leaderboard(): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun leaderboard(): JsonObject
 
     @GET("social/partner-workout/{partnerId}")
-    suspend fun partnerWorkout(@Path("partnerId") partnerId: String): Map<String, @JvmSuppressWildcards Any?>
+    suspend fun partnerWorkout(@Path("partnerId") partnerId: String): JsonObject
 
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope

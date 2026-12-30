@@ -46,7 +46,24 @@ import androidx.lifecycle.ViewModel
 import com.nutriai.data.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
+
+private fun JsonObject.str(key: String): String? = get(key)?.jsonPrimitive?.contentOrNull
+private fun JsonObject.int(key: String): Int? = get(key)?.jsonPrimitive?.intOrNull
+private fun JsonObject.dbl(key: String): Double? = get(key)?.jsonPrimitive?.doubleOrNull
+private fun JsonObject.bool(key: String): Boolean? = get(key)?.jsonPrimitive?.booleanOrNull
+private fun JsonObject.obj(key: String): JsonObject? = get(key)?.jsonObject
+private fun JsonObject.arr(key: String): List<JsonObject> = get(key)?.jsonArray?.map { it.jsonObject } ?: emptyList()
 
 @HiltViewModel
 class SocialViewModel @Inject constructor(val repository: AppRepository) : ViewModel()
@@ -78,9 +95,9 @@ fun SocialScreen(viewModel: SocialViewModel = hiltViewModel()) {
 private fun FriendsTab(vm: SocialViewModel) {
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
-    val searchResults = remember { mutableStateListOf<Map<String, Any?>>() }
-    val friends = remember { mutableStateListOf<Map<String, Any?>>() }
-    val requests = remember { mutableStateListOf<Map<String, Any?>>() }
+    val searchResults = remember { mutableStateListOf<JsonObject>() }
+    val friends = remember { mutableStateListOf<JsonObject>() }
+    val requests = remember { mutableStateListOf<JsonObject>() }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -91,12 +108,8 @@ private fun FriendsTab(vm: SocialViewModel) {
         if (friendsResult.isFailure && requestsResult.isFailure) {
             error = "Could not load friends. Check your connection."
         } else {
-            friendsResult.getOrNull()?.let { data ->
-                (data["friends"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { friends.addAll(it) }
-            }
-            requestsResult.getOrNull()?.let { data ->
-                (data["requests"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { requests.addAll(it) }
-            }
+            friendsResult.getOrNull()?.let { data -> friends.addAll(data.arr("friends")) }
+            requestsResult.getOrNull()?.let { data -> requests.addAll(data.arr("requests")) }
         }
         loading = false
     }
@@ -112,7 +125,7 @@ private fun FriendsTab(vm: SocialViewModel) {
                     if (it.length >= 3) scope.launch {
                         vm.repository.socialSearch(it).getOrNull()?.let { data ->
                             searchResults.clear()
-                            (data["users"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { searchResults.addAll(it) }
+                            searchResults.addAll(data.arr("users"))
                         }
                     }
                 },
@@ -127,9 +140,9 @@ private fun FriendsTab(vm: SocialViewModel) {
             items(searchResults) { user ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${user["firstName"]} ${user["lastName"]}", style = MaterialTheme.typography.bodyMedium)
+                        Text("${user.str("firstName")} ${user.str("lastName")}", style = MaterialTheme.typography.bodyMedium)
                         FilledTonalButton(onClick = {
-                            scope.launch { vm.repository.sendFriendRequest(user["id"] as String) }
+                            scope.launch { vm.repository.sendFriendRequest(user.str("id") ?: "") }
                         }) { Text("Add") }
                     }
                 }
@@ -139,13 +152,13 @@ private fun FriendsTab(vm: SocialViewModel) {
         if (requests.isNotEmpty()) {
             item { Text("🔔 Pending Requests", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }
             items(requests) { req ->
-                val sender = req["sender"] as? Map<*, *>
+                val sender = req.obj("sender")
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))) {
                     Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${sender?.get("firstName")} ${sender?.get("lastName")}", style = MaterialTheme.typography.bodyMedium)
+                        Text("${sender?.str("firstName")} ${sender?.str("lastName")}", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { scope.launch { vm.repository.respondFriendRequest(req["id"] as String, "accepted"); requests.remove(req) } }) { Text("Accept") }
-                            OutlinedButton(onClick = { scope.launch { vm.repository.respondFriendRequest(req["id"] as String, "blocked"); requests.remove(req) } }) { Text("Decline") }
+                            Button(onClick = { scope.launch { vm.repository.respondFriendRequest(req.str("id") ?: "", "accepted"); requests.remove(req) } }) { Text("Accept") }
+                            OutlinedButton(onClick = { scope.launch { vm.repository.respondFriendRequest(req.str("id") ?: "", "blocked"); requests.remove(req) } }) { Text("Decline") }
                         }
                     }
                 }
@@ -167,8 +180,8 @@ private fun FriendsTab(vm: SocialViewModel) {
         items(friends) { friend ->
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("${friend["firstName"]} ${friend["lastName"]}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    OutlinedButton(onClick = { scope.launch { vm.repository.removeFriend(friend["id"] as String); friends.remove(friend) } }) { Text("Remove") }
+                    Text("${friend.str("firstName")} ${friend.str("lastName")}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    OutlinedButton(onClick = { scope.launch { vm.repository.removeFriend(friend.str("id") ?: ""); friends.remove(friend) } }) { Text("Remove") }
                 }
             }
         }
@@ -178,13 +191,11 @@ private fun FriendsTab(vm: SocialViewModel) {
 @Composable
 private fun ChallengesTab(vm: SocialViewModel) {
     val scope = rememberCoroutineScope()
-    val challenges = remember { mutableStateListOf<Map<String, Any?>>() }
+    val challenges = remember { mutableStateListOf<JsonObject>() }
     var showCreate by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        vm.repository.challenges().getOrNull()?.let { data ->
-            (data["challenges"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { challenges.addAll(it) }
-        }
+        vm.repository.challenges().getOrNull()?.let { data -> challenges.addAll(data.arr("challenges")) }
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,7 +223,13 @@ private fun ChallengesTab(vm: SocialViewModel) {
                         val (target, unit) = defaults[selectedType] ?: Pair(10.0, "units")
                         Button(onClick = {
                             if (title.isNotBlank()) scope.launch {
-                                vm.repository.createChallenge(mapOf("title" to title, "type" to selectedType, "targetValue" to target, "unit" to unit, "durationDays" to 7))
+                                vm.repository.createChallenge(buildJsonObject {
+                                    put("title", JsonPrimitive(title))
+                                    put("type", JsonPrimitive(selectedType))
+                                    put("targetValue", JsonPrimitive(target))
+                                    put("unit", JsonPrimitive(unit))
+                                    put("durationDays", JsonPrimitive(7))
+                                })
                                 showCreate = false
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text("Create 7-day Challenge") }
@@ -234,27 +251,27 @@ private fun ChallengesTab(vm: SocialViewModel) {
         }
 
         items(challenges) { ch ->
-            val type = ch["type"] as? String ?: ""
-            val target = (ch["targetValue"] as? Number)?.toDouble() ?: 0.0
-            val participants = (ch["participants"] as? List<*>)?.filterIsInstance<Map<String, Any?>>() ?: emptyList()
+            val type = ch.str("type") ?: ""
+            val target = ch.dbl("targetValue") ?: 0.0
+            val participants = ch.arr("participants")
             val emoji = when (type) { "workouts" -> "🏋️"; "steps" -> "🚶"; "protein" -> "🥩"; "water" -> "💧"; "streak" -> "🔥"; else -> "🏆" }
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(emoji, fontSize = 24.sp)
                         Spacer(Modifier.width(8.dp))
-                        Text(ch["title"] as? String ?: "Challenge", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(ch.str("title") ?: "Challenge", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
-                    Text("Target: ${target.toInt()} ${ch["unit"] ?: ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Target: ${target.toInt()} ${ch.str("unit") ?: ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     participants.forEachIndexed { i, p ->
-                        val user = p["user"] as? Map<*, *>
-                        val current = (p["currentValue"] as? Number)?.toDouble() ?: 0.0
+                        val user = p.obj("user")
+                        val current = p.dbl("currentValue") ?: 0.0
                         val progress = (current / target).coerceIn(0.0, 1.0).toFloat()
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             val medal = when (i) { 0 -> "🥇"; 1 -> "🥈"; 2 -> "🥉"; else -> "${i + 1}." }
                             Text(medal, modifier = Modifier.width(28.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("${user?.get("firstName") ?: "You"}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                Text(user?.str("firstName") ?: "You", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
                             }
                             Spacer(Modifier.width(8.dp))
@@ -269,12 +286,10 @@ private fun ChallengesTab(vm: SocialViewModel) {
 
 @Composable
 private fun LeaderboardTab(vm: SocialViewModel) {
-    val board = remember { mutableStateListOf<Map<String, Any?>>() }
+    val board = remember { mutableStateListOf<JsonObject>() }
 
     LaunchedEffect(Unit) {
-        vm.repository.leaderboard().getOrNull()?.let { data ->
-            (data["leaderboard"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { board.addAll(it) }
-        }
+        vm.repository.leaderboard().getOrNull()?.let { data -> board.addAll(data.arr("leaderboard")) }
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -293,7 +308,7 @@ private fun LeaderboardTab(vm: SocialViewModel) {
         }
 
         itemsIndexed(board) { i, entry ->
-            val isMe = entry["isMe"] as? Boolean ?: false
+            val isMe = entry.bool("isMe") ?: false
             val medal = when (i) { 0 -> "🥇"; 1 -> "🥈"; 2 -> "🥉"; else -> "#${i + 1}" }
             Card(
                 Modifier.fillMaxWidth(),
@@ -304,18 +319,18 @@ private fun LeaderboardTab(vm: SocialViewModel) {
                     Text(medal, fontSize = if (i < 3) 28.sp else 16.sp, modifier = Modifier.width(40.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "${entry["name"]}${if (isMe) " (You)" else ""}",
+                            "${entry.str("name")}${if (isMe) " (You)" else ""}",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = if (isMe) FontWeight.Bold else FontWeight.Normal,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("🏋️ ${entry["workouts"]}", style = MaterialTheme.typography.bodySmall)
-                            Text("🥩 ${entry["proteinG"]}g", style = MaterialTheme.typography.bodySmall)
-                            Text("💧 ${(entry["waterMl"] as? Number)?.toInt()?.div(1000.0)}L", style = MaterialTheme.typography.bodySmall)
+                            Text("🏋️ ${entry.int("workouts")}", style = MaterialTheme.typography.bodySmall)
+                            Text("🥩 ${entry.int("proteinG")}g", style = MaterialTheme.typography.bodySmall)
+                            Text("💧 ${(entry.int("waterMl") ?: 0) / 1000.0}L", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${entry["score"]}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("${entry.int("score")}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text("pts", style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -327,13 +342,11 @@ private fun LeaderboardTab(vm: SocialViewModel) {
 @Composable
 private fun PartnerTab(vm: SocialViewModel) {
     val scope = rememberCoroutineScope()
-    val friends = remember { mutableStateListOf<Map<String, Any?>>() }
-    var workout by remember { mutableStateOf<Map<String, Any?>?>(null) }
+    val friends = remember { mutableStateListOf<JsonObject>() }
+    var workout by remember { mutableStateOf<JsonObject?>(null) }
 
     LaunchedEffect(Unit) {
-        vm.repository.friends().getOrNull()?.let { data ->
-            (data["friends"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()?.let { friends.addAll(it) }
-        }
+        vm.repository.friends().getOrNull()?.let { data -> friends.addAll(data.arr("friends")) }
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -354,11 +367,11 @@ private fun PartnerTab(vm: SocialViewModel) {
         items(friends) { friend ->
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("${friend["firstName"]} ${friend["lastName"]}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("${friend.str("firstName")} ${friend.str("lastName")}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     Button(onClick = {
                         scope.launch {
-                            vm.repository.partnerWorkout(friend["id"] as String).getOrNull()?.let { data ->
-                                workout = data["workout"] as? Map<String, Any?>
+                            vm.repository.partnerWorkout(friend.str("id") ?: "").getOrNull()?.let { data ->
+                                workout = data.obj("workout")
                             }
                         }
                     }) { Text("Generate") }
@@ -370,9 +383,9 @@ private fun PartnerTab(vm: SocialViewModel) {
             item {
                 Spacer(Modifier.height(8.dp))
                 Text("💪 Today's Partner Workout", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text("Duration: ${workout!!["duration"]} • ${workout!!["level"]}", style = MaterialTheme.typography.bodySmall)
+                Text("Duration: ${workout!!.str("duration")} • ${workout!!.str("level")}", style = MaterialTheme.typography.bodySmall)
             }
-            val exercises = (workout!!["exercises"] as? List<*>)?.filterIsInstance<Map<String, Any?>>() ?: emptyList()
+            val exercises = workout!!.arr("exercises")
             itemsIndexed(exercises) { i, ex ->
                 Card(
                     Modifier.fillMaxWidth(),
@@ -383,11 +396,11 @@ private fun PartnerTab(vm: SocialViewModel) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${i + 1}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp), textAlign = TextAlign.Center)
                             Spacer(Modifier.width(8.dp))
-                            Text(ex["name"] as? String ?: "", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(ex.str("name") ?: "", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
-                        Text("${ex["sets"]} sets × ${ex["reps"]}  •  Rest: ${ex["rest"]}", style = MaterialTheme.typography.bodyMedium)
-                        Text("👤 Person A: ${ex["personA"]}  |  👤 Person B: ${ex["personB"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
-                        Text("💡 ${ex["notes"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${ex.str("sets")} sets × ${ex.str("reps")}  •  Rest: ${ex.str("rest")}", style = MaterialTheme.typography.bodyMedium)
+                        Text("👤 Person A: ${ex.str("personA")}  |  👤 Person B: ${ex.str("personB")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                        Text("💡 ${ex.str("notes")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

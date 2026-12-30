@@ -25,6 +25,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
 private val Sharp = RoundedCornerShape(0.dp)
@@ -63,36 +69,35 @@ class WeeklyInsightsViewModel @Inject constructor(
         _state.value = _state.value.copy(loading = true)
         viewModelScope.launch {
             repository.weeklyReview().fold(
-                onSuccess = { data ->
-                    val m = data as? Map<*, *> ?: return@fold
-                    val s = m["scores"] as? Map<*, *>
-                    val nw = m["nextWeek"] as? Map<*, *>
-                    val adjs = (nw?.get("adjustments") as? List<*>)?.mapNotNull { a ->
-                        val am = a as? Map<*, *> ?: return@mapNotNull null
-                        Adjustment(am["area"] as? String ?: "", am["action"] as? String ?: "", am["reason"] as? String ?: "", am["priority"] as? String ?: "medium")
+                onSuccess = { m ->
+                    val s = m["scores"]?.jsonObject
+                    val nw = m["nextWeek"]?.jsonObject
+                    val adjs = nw?.get("adjustments")?.jsonArray?.mapNotNull { a ->
+                        val am = a.jsonObject
+                        Adjustment(am["area"]?.jsonPrimitive?.contentOrNull ?: "", am["action"]?.jsonPrimitive?.contentOrNull ?: "", am["reason"]?.jsonPrimitive?.contentOrNull ?: "", am["priority"]?.jsonPrimitive?.contentOrNull ?: "medium")
                     } ?: emptyList()
                     _state.value = InsightsState(
                         loading = false,
                         scores = InsightScores(
-                            overall = (s?.get("overall") as? Number)?.toInt() ?: 0,
-                            grade = s?.get("grade") as? String ?: "?",
-                            nutrition = (s?.get("nutrition") as? Number)?.toInt() ?: 0,
-                            training = (s?.get("training") as? Number)?.toInt() ?: 0,
-                            recovery = (s?.get("recovery") as? Number)?.toInt() ?: 0,
-                            consistency = (s?.get("consistency") as? Number)?.toInt() ?: 0,
+                            overall = s?.get("overall")?.jsonPrimitive?.intOrNull ?: 0,
+                            grade = s?.get("grade")?.jsonPrimitive?.contentOrNull ?: "?",
+                            nutrition = s?.get("nutrition")?.jsonPrimitive?.intOrNull ?: 0,
+                            training = s?.get("training")?.jsonPrimitive?.intOrNull ?: 0,
+                            recovery = s?.get("recovery")?.jsonPrimitive?.intOrNull ?: 0,
+                            consistency = s?.get("consistency")?.jsonPrimitive?.intOrNull ?: 0,
                         ),
-                        highlights = (m["highlights"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
-                        warnings = (m["warnings"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                        highlights = m["highlights"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList(),
+                        warnings = m["warnings"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList(),
                         nextWeek = NextWeek(
-                            calorieAdjustment = (nw?.get("calorieAdjustment") as? Number)?.toInt() ?: 0,
-                            volumeMultiplier = (nw?.get("volumeMultiplier") as? Number)?.toDouble() ?: 1.0,
-                            restDaysRecommended = (nw?.get("restDaysRecommended") as? Number)?.toInt() ?: 2,
-                            focusAreas = (nw?.get("focusAreas") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                            calorieAdjustment = nw?.get("calorieAdjustment")?.jsonPrimitive?.intOrNull ?: 0,
+                            volumeMultiplier = nw?.get("volumeMultiplier")?.jsonPrimitive?.doubleOrNull ?: 1.0,
+                            restDaysRecommended = nw?.get("restDaysRecommended")?.jsonPrimitive?.intOrNull ?: 2,
+                            focusAreas = nw?.get("focusAreas")?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList(),
                             adjustments = adjs,
                         ),
-                        streakDays = (m["streakDays"] as? Number)?.toInt() ?: 0,
-                        bestDay = m["bestDay"] as? String,
-                        worstDay = m["worstDay"] as? String,
+                        streakDays = m["streakDays"]?.jsonPrimitive?.intOrNull ?: 0,
+                        bestDay = m["bestDay"]?.jsonPrimitive?.contentOrNull,
+                        worstDay = m["worstDay"]?.jsonPrimitive?.contentOrNull,
                     )
                 },
                 onFailure = { _state.value = _state.value.copy(loading = false, error = it.message) },

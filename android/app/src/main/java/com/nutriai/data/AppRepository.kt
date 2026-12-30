@@ -287,28 +287,28 @@ class AppRepository @Inject constructor(
     suspend fun femalePlan(cycleDay: Int? = null, equipment: String? = null): Result<com.nutriai.data.remote.dto.FemalePlanResponse> =
         runCatching { api.femalePlan(cycleDay, equipment) }
 
-    suspend fun weeklyReview(): Result<Map<String, Any?>> =
+    suspend fun weeklyReview(): Result<kotlinx.serialization.json.JsonObject> =
         runCatching { api.weeklyReview() }
 
-    suspend fun deloadCheck(): Result<Map<String, Any?>> =
+    suspend fun deloadCheck(): Result<kotlinx.serialization.json.JsonObject> =
         runCatching { api.deloadCheck() }
 
-    suspend fun exerciseLogHistory(): Result<Map<String, Any?>> =
+    suspend fun exerciseLogHistory(): Result<kotlinx.serialization.json.JsonObject> =
         runCatching { api.exerciseHistoryNames() }
 
-    suspend fun exerciseLogForName(name: String): Result<List<Map<String, Any?>>> =
+    suspend fun exerciseLogForName(name: String): Result<List<kotlinx.serialization.json.JsonObject>> =
         runCatching { api.exerciseHistoryForName(name) }
 
-    suspend fun recoveryReport(): Result<Map<String, Any?>> =
+    suspend fun recoveryReport(): Result<kotlinx.serialization.json.JsonObject> =
         runCatching { api.recoveryReport() }
 
-    suspend fun registerFcmToken(token: String): Result<Map<String, Any?>> =
-        runCatching { api.registerFcmToken(mapOf("token" to token)) }
+    suspend fun registerFcmToken(token: String): Result<kotlinx.serialization.json.JsonObject> =
+        runCatching { api.registerFcmToken(kotlinx.serialization.json.buildJsonObject { put("token", kotlinx.serialization.json.JsonPrimitive(token)) }) }
 
-    suspend fun unregisterFcmToken(token: String): Result<Map<String, Any?>> =
-        runCatching { api.unregisterFcmToken(mapOf("token" to token)) }
+    suspend fun unregisterFcmToken(token: String): Result<kotlinx.serialization.json.JsonObject> =
+        runCatching { api.unregisterFcmToken(kotlinx.serialization.json.buildJsonObject { put("token", kotlinx.serialization.json.JsonPrimitive(token)) }) }
 
-    suspend fun testFcmPush(): Result<Map<String, Any?>> =
+    suspend fun testFcmPush(): Result<kotlinx.serialization.json.JsonObject> =
         runCatching { api.testFcmPush() }
 
     /**
@@ -776,17 +776,17 @@ class AppRepository @Inject constructor(
     }
 
     // ---- Social ----
-    suspend fun socialSearch(q: String): Result<Map<String, Any?>> = runCatching { api.socialSearch(q) }
-    suspend fun sendFriendRequest(receiverId: String): Result<Map<String, Any?>> = runCatching { api.sendFriendRequest(mapOf("receiverId" to receiverId)) }
-    suspend fun respondFriendRequest(id: String, status: String): Result<Map<String, Any?>> = runCatching { api.respondFriendRequest(id, mapOf("status" to status)) }
-    suspend fun friends(): Result<Map<String, Any?>> = runCatching { api.friends() }
-    suspend fun friendRequests(): Result<Map<String, Any?>> = runCatching { api.friendRequests() }
-    suspend fun removeFriend(id: String): Result<Map<String, Any?>> = runCatching { api.removeFriend(id) }
-    suspend fun createChallenge(body: Map<String, Any?>): Result<Map<String, Any?>> = runCatching { api.createChallenge(body) }
-    suspend fun challenges(): Result<Map<String, Any?>> = runCatching { api.challenges() }
-    suspend fun updateChallengeProgress(id: String, value: Double): Result<Map<String, Any?>> = runCatching { api.updateChallengeProgress(id, mapOf("value" to value)) }
-    suspend fun leaderboard(): Result<Map<String, Any?>> = runCatching { api.leaderboard() }
-    suspend fun partnerWorkout(partnerId: String): Result<Map<String, Any?>> = runCatching { api.partnerWorkout(partnerId) }
+    suspend fun socialSearch(q: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.socialSearch(q) }
+    suspend fun sendFriendRequest(receiverId: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.sendFriendRequest(kotlinx.serialization.json.buildJsonObject { put("receiverId", kotlinx.serialization.json.JsonPrimitive(receiverId)) }) }
+    suspend fun respondFriendRequest(id: String, status: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.respondFriendRequest(id, kotlinx.serialization.json.buildJsonObject { put("status", kotlinx.serialization.json.JsonPrimitive(status)) }) }
+    suspend fun friends(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.friends() }
+    suspend fun friendRequests(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.friendRequests() }
+    suspend fun removeFriend(id: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.removeFriend(id) }
+    suspend fun createChallenge(body: kotlinx.serialization.json.JsonObject): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.createChallenge(body) }
+    suspend fun challenges(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.challenges() }
+    suspend fun updateChallengeProgress(id: String, value: Double): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.updateChallengeProgress(id, kotlinx.serialization.json.buildJsonObject { put("value", kotlinx.serialization.json.JsonPrimitive(value)) }) }
+    suspend fun leaderboard(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.leaderboard() }
+    suspend fun partnerWorkout(partnerId: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.partnerWorkout(partnerId) }
 
     suspend fun deleteAccount(): Result<Unit> = runCatching { api.deleteAccount() }
 

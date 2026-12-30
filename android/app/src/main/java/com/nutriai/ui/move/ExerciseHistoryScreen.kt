@@ -28,6 +28,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
 private val Sharp = RoundedCornerShape(0.dp)
@@ -62,8 +68,8 @@ class ExerciseHistoryViewModel @Inject constructor(
             _state.value = _state.value.copy(loading = true)
             repository.exerciseLogHistory().fold(
                 onSuccess = { data ->
-                    val names = (data as? Map<*, *>)?.get("exerciseNames") as? List<*> ?: emptyList<String>()
-                    _state.value = _state.value.copy(loading = false, exercises = names.filterIsInstance<String>())
+                    val names = data["exerciseNames"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList()
+                    _state.value = _state.value.copy(loading = false, exercises = names)
                 },
                 onFailure = { _state.value = _state.value.copy(loading = false, error = it.message) },
             )
@@ -75,15 +81,14 @@ class ExerciseHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             repository.exerciseLogForName(name).fold(
                 onSuccess = { data ->
-                    val entries = (data as? List<*>)?.mapNotNull { item ->
-                        val m = item as? Map<*, *> ?: return@mapNotNull null
+                    val entries = data.mapNotNull { item ->
                         ExHistoryEntry(
-                            date = m["date"] as? String ?: "",
-                            sets = (m["sets"] as? Number)?.toInt() ?: 0,
-                            reps = (m["reps"] as? Number)?.toInt() ?: 0,
-                            weightKg = (m["weightKg"] as? Number)?.toDouble() ?: 0.0,
+                            date = item["date"]?.jsonPrimitive?.contentOrNull ?: "",
+                            sets = item["sets"]?.jsonPrimitive?.intOrNull ?: 0,
+                            reps = item["reps"]?.jsonPrimitive?.intOrNull ?: 0,
+                            weightKg = item["weightKg"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
                         )
-                    } ?: emptyList()
+                    }
                     _state.value = _state.value.copy(loading = false, history = entries)
                 },
                 onFailure = { _state.value = _state.value.copy(loading = false, error = it.message) },
