@@ -80,14 +80,13 @@ fun ShimmerBox(
     height: Int = 20,
 ) {
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer")
-    val alphaState = transition.animateFloat(
+    val alpha by transition.animateFloat(
         initialValue = 0.3f, targetValue = 0.7f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             animation = androidx.compose.animation.core.tween(800),
             repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
         ), label = "shimmerAlpha",
     )
-    val alpha = alphaState.value
     Box(
         modifier.height(height.dp).background(
             MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
