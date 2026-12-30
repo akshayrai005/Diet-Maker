@@ -101,6 +101,8 @@ fun HomeScreen(
     val currentRoute = backEntry?.destination?.route ?: "today"
     var showQuickLog by remember { mutableStateOf(false) }
 
+    FeatureWalkthrough()
+
     if (showQuickLog) {
         QuickLogSheet(onDismiss = { showQuickLog = false })
     }

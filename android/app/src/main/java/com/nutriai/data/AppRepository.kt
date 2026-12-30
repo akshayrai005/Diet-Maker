@@ -78,8 +78,15 @@ class AppRepository @Inject constructor(
     }
 
     /** Loads the saved profile so onboarding/settings can pre-fill instead of starting blank. */
-    suspend fun getProfile(): Result<com.nutriai.data.remote.dto.ProfileDto?> =
-        runCatching { api.getProfile().profile }
+    suspend fun getProfile(): Result<com.nutriai.data.remote.dto.ProfileDto?> {
+        val r = runCatching { api.getProfile().profile }
+        if (r.isSuccess && r.getOrNull() != null) runCatching { cacheDao.put(CacheEntry("profile", json.encodeToString(com.nutriai.data.remote.dto.ProfileDto.serializer(), r.getOrThrow()!!), System.currentTimeMillis())) }
+        if (r.isFailure) {
+            val cached = runCatching { cacheDao.get("profile")?.let { json.decodeFromString(com.nutriai.data.remote.dto.ProfileDto.serializer(), it.json) } }.getOrNull()
+            if (cached != null) return Result.success(cached)
+        }
+        return r
+    }
 
     /**
      * Pushes a changed eating pattern to the server so the diet generator uses it (server is the
@@ -251,11 +258,25 @@ class AppRepository @Inject constructor(
     suspend fun rating(): Result<com.nutriai.data.remote.dto.RatingResult> =
         runCatching { api.rating().rating }
 
-    suspend fun coachToday(): Result<com.nutriai.data.remote.dto.CoachTodayEnvelope> =
-        runCatching { api.coachToday() }
+    suspend fun coachToday(): Result<com.nutriai.data.remote.dto.CoachTodayEnvelope> {
+        val r = runCatching { api.coachToday() }
+        if (r.isSuccess) runCatching { cacheDao.put(CacheEntry("coachToday", json.encodeToString(com.nutriai.data.remote.dto.CoachTodayEnvelope.serializer(), r.getOrThrow()), System.currentTimeMillis())) }
+        if (r.isFailure) {
+            val cached = runCatching { cacheDao.get("coachToday")?.let { json.decodeFromString(com.nutriai.data.remote.dto.CoachTodayEnvelope.serializer(), it.json) } }.getOrNull()
+            if (cached != null) return Result.success(cached)
+        }
+        return r
+    }
 
-    suspend fun dailySchedule(): Result<com.nutriai.data.remote.dto.DailyScheduleResponse> =
-        runCatching { api.dailySchedule() }
+    suspend fun dailySchedule(): Result<com.nutriai.data.remote.dto.DailyScheduleResponse> {
+        val r = runCatching { api.dailySchedule() }
+        if (r.isSuccess) runCatching { cacheDao.put(CacheEntry("dailySchedule", json.encodeToString(com.nutriai.data.remote.dto.DailyScheduleResponse.serializer(), r.getOrThrow()), System.currentTimeMillis())) }
+        if (r.isFailure) {
+            val cached = runCatching { cacheDao.get("dailySchedule")?.let { json.decodeFromString(com.nutriai.data.remote.dto.DailyScheduleResponse.serializer(), it.json) } }.getOrNull()
+            if (cached != null) return Result.success(cached)
+        }
+        return r
+    }
 
     suspend fun comebackPlan(): Result<com.nutriai.data.remote.dto.ComebackPlan> =
         runCatching { api.comebackPlan() }

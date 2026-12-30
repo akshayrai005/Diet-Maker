@@ -1599,7 +1599,6 @@ data class DailyScheduleData(
 )
 
 @Serializable
-@Serializable
 data class PersonalMacros(
     val dailyKcal: Double = 0.0,
     val proteinG: Double = 0.0,

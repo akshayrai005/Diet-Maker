@@ -68,7 +68,7 @@ fun WaterTrackerScreen(viewModel: WaterTrackerViewModel = hiltViewModel()) {
 
     LaunchedEffect(Unit) {
         viewModel.repository.latestCalc().getOrNull()?.let {
-            targetMl = it.snapshot?.waterMl?.toInt() ?: 3000
+            targetMl = it.waterMl.toInt().takeIf { w -> w > 0 } ?: 3000
         }
     }
 

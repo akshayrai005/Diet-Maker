@@ -173,7 +173,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                            colors = CardDefaults.cardColors(containerColor = com.nutriai.ui.theme.SemanticColors.successBackground()),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("🫄 Gut Health — Fix Constipation & Gas", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2E7D32))
@@ -201,7 +201,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                            colors = CardDefaults.cardColors(containerColor = com.nutriai.ui.theme.SemanticColors.warningBackground()),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("🔥 Back Fat + Belly Fat Burn Plan", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE65100))
@@ -228,7 +228,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)),
+                            colors = CardDefaults.cardColors(containerColor = com.nutriai.ui.theme.SemanticColors.chipBackground()),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("🤲 Exercise Form — Adapted for Your Grip", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1565C0))
@@ -369,16 +369,17 @@ private fun SummaryChip(modifier: Modifier, emoji: String, label: String) {
 
 @Composable
 private fun TimelineBlock(block: ScheduleBlock) {
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
     val (bgColor, accentColor) = when (block.type) {
-        "wake" -> Pair(Color(0xFFFFF3E0), Color(0xFFFF9800))
-        "hydration" -> Pair(Color(0xFFE3F2FD), Color(0xFF2196F3))
-        "meal" -> Pair(Color(0xFFF1F8E9), Color(0xFF4CAF50))
-        "exercise", "warmup", "cooldown" -> Pair(Color(0xFFFCE4EC), Color(0xFFE91E63))
-        "work" -> Pair(Color(0xFFF3E5F5), Color(0xFF9C27B0))
-        "walk" -> Pair(Color(0xFFE8F5E9), Color(0xFF66BB6A))
-        "rest", "break" -> Pair(Color(0xFFFFF8E1), Color(0xFFFFC107))
-        "sleep" -> Pair(Color(0xFFE8EAF6), Color(0xFF3F51B5))
-        "supplement" -> Pair(Color(0xFFE0F7FA), Color(0xFF00BCD4))
+        "wake" -> Pair(if (isDark) Color(0xFF3D2E1A) else Color(0xFFFFF3E0), Color(0xFFFF9800))
+        "hydration" -> Pair(if (isDark) Color(0xFF1A2D4B) else Color(0xFFE3F2FD), Color(0xFF42A5F5))
+        "meal" -> Pair(if (isDark) Color(0xFF1A3D2E) else Color(0xFFF1F8E9), Color(0xFF66BB6A))
+        "exercise", "warmup", "cooldown" -> Pair(if (isDark) Color(0xFF3D1A2E) else Color(0xFFFCE4EC), Color(0xFFEC407A))
+        "work" -> Pair(if (isDark) Color(0xFF2D1A3D) else Color(0xFFF3E5F5), Color(0xFFAB47BC))
+        "walk" -> Pair(if (isDark) Color(0xFF1A3D2E) else Color(0xFFE8F5E9), Color(0xFF66BB6A))
+        "rest", "break" -> Pair(if (isDark) Color(0xFF3D3A1A) else Color(0xFFFFF8E1), Color(0xFFFFC107))
+        "sleep" -> Pair(if (isDark) Color(0xFF1A1A3D) else Color(0xFFE8EAF6), Color(0xFF5C6BC0))
+        "supplement" -> Pair(if (isDark) Color(0xFF1A3D3D) else Color(0xFFE0F7FA), Color(0xFF26C6DA))
         else -> Pair(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
     }
 

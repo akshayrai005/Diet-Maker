@@ -111,6 +111,30 @@ data class KaizenColorTokens(
     val glassBorder: Color,
 )
 
+// Dark-mode-aware semantic colors for screens with hardcoded light values
+object SemanticColors {
+    @androidx.compose.runtime.Composable
+    fun cardBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) AppSurfaceVariantDark else Color(0xFFF8F9FA)
+    @androidx.compose.runtime.Composable
+    fun sectionBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) AppSurfaceDark else Color.White
+    @androidx.compose.runtime.Composable
+    fun subtleText(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF9E9EB8) else Color(0xFF6B7280)
+    @androidx.compose.runtime.Composable
+    fun successBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF1A3D2E) else Color(0xFFE8F5E9)
+    @androidx.compose.runtime.Composable
+    fun warningBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF3D2E1A) else Color(0xFFFFF3E0)
+    @androidx.compose.runtime.Composable
+    fun errorBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF3D1A1A) else Color(0xFFFFEBEE)
+    @androidx.compose.runtime.Composable
+    fun successText(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF66BB6A) else Color(0xFF2E7D32)
+    @androidx.compose.runtime.Composable
+    fun warningText(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFFFB74D) else Color(0xFFE65100)
+    @androidx.compose.runtime.Composable
+    fun chipBackground(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF2A2A45) else Color(0xFFE3F2FD)
+    @androidx.compose.runtime.Composable
+    fun divider(): Color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF2A2A45) else Color(0xFFE0E0E0)
+}
+
 fun kaizenColorTokens(dark: Boolean): KaizenColorTokens = if (dark) {
     KaizenColorTokens(
         pageBackground = AppBackgroundDark,

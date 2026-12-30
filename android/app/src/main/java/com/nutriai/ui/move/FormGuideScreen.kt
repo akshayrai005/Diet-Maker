@@ -25,7 +25,7 @@ import com.nutriai.ui.theme.Spacing
 
 private val Sharp = RoundedCornerShape(0.dp)
 
-data class ExerciseGuide(
+data class FormGuideEntry(
     val name: String,
     val muscleGroup: String,
     val difficulty: String,
@@ -42,65 +42,65 @@ data class ExerciseGuide(
 enum class AnimationType { UP_DOWN, PULL, PUSH, ROTATE, CURL }
 
 private val GUIDES = listOf(
-    ExerciseGuide("Barbell Bench Press", "Chest", "Intermediate", "Barbell + Bench",
+    FormGuideEntry("Barbell Bench Press", "Chest", "Intermediate", "Barbell + Bench",
         steps = listOf("Lie flat on bench, feet flat on floor", "Grip bar slightly wider than shoulders", "Unrack and lower bar to mid-chest (3 sec down)", "Touch chest lightly, pause 1 sec", "Press up explosively to lockout"),
         tips = listOf("Retract shoulder blades — squeeze them together like holding a pencil", "Arch back slightly for stability, NOT for ego lifting", "Drive feet into floor for leg drive"),
         commonMistakes = listOf("Flaring elbows 90° — keep 45-75° angle", "Bouncing bar off chest", "Lifting hips off bench"),
         breathing = "Inhale on the way down, exhale pressing up", tempo = "3-1-2-0",
         gripNote = "For angled wrists: use EZ bar or dumbbells to reduce wrist strain"
     ),
-    ExerciseGuide("Dumbbell Bicep Curl", "Biceps", "Beginner", "Dumbbells",
+    FormGuideEntry("Dumbbell Bicep Curl", "Biceps", "Beginner", "Dumbbells",
         steps = listOf("Stand with dumbbells at sides, palms forward", "Curl up keeping elbows pinned to sides", "Squeeze bicep hard at top for 2 sec", "Lower slowly (3-4 sec) to full extension"),
         tips = listOf("Don't swing body — if you swing, weight is too heavy", "Supinate (turn pinky up) at top for peak contraction", "Full range of motion — go ALL the way down"),
         commonMistakes = listOf("Using momentum/swinging hips", "Not going to full extension at bottom", "Moving elbows forward during curl"),
         breathing = "Exhale curling up, inhale on the way down", tempo = "3-2-2-0",
         gripNote = "For angled wrists: use hammer curls (neutral grip) or EZ bar curls — reduces wrist stress significantly"
     ),
-    ExerciseGuide("Lat Pulldown", "Back", "Beginner", "Cable Machine",
+    FormGuideEntry("Lat Pulldown", "Back", "Beginner", "Cable Machine",
         steps = listOf("Grip bar wider than shoulders", "Sit with thighs locked under pad", "Pull bar to upper chest, leading with elbows", "Squeeze shoulder blades together at bottom", "Return slowly to full stretch at top"),
         tips = listOf("Lean back slightly (15°) — not too much", "Think about pulling elbows to your back pockets", "Full stretch at top — let lats extend completely"),
         commonMistakes = listOf("Pulling bar behind neck (shoulder injury risk)", "Using too much body momentum", "Not full range — stopping short at top"),
         breathing = "Exhale pulling down, inhale releasing up", tempo = "2-1-3-1",
         gripNote = "For angled wrists: use neutral grip attachment or V-bar for comfort"
     ),
-    ExerciseGuide("Barbell Squat", "Legs", "Intermediate", "Barbell + Rack",
+    FormGuideEntry("Barbell Squat", "Legs", "Intermediate", "Barbell + Rack",
         steps = listOf("Bar on upper traps, feet shoulder-width, toes slightly out", "Brace core hard — take a deep breath", "Sit back and down, knees tracking over toes", "Go to parallel or below (hip crease below knee)", "Drive up through heels, squeeze glutes at top"),
         tips = listOf("Look straight ahead or slightly up", "Keep chest up throughout — don't fold forward", "Knees should push OUT, not cave in"),
         commonMistakes = listOf("Heels coming off floor (use heel wedge or plates)", "Knees caving inward", "Butt wink at bottom (reduce depth slightly)"),
         breathing = "Big breath before descent, hold during rep, exhale at top", tempo = "3-1-2-0"
     ),
-    ExerciseGuide("Lateral Raise", "Shoulders", "Beginner", "Dumbbells",
+    FormGuideEntry("Lateral Raise", "Shoulders", "Beginner", "Dumbbells",
         steps = listOf("Stand with light dumbbells at sides", "Raise arms to sides until parallel to floor", "Lead with elbows, not hands — pour water from a jug", "Hold 1 sec at top", "Lower slowly (3 sec)"),
         tips = listOf("Use LIGHT weight — 5-10kg is enough", "15-20 reps for shoulders — they respond to volume", "Slight forward lean to target medial delt better"),
         commonMistakes = listOf("Going too heavy and using traps", "Raising above shoulder height", "Swinging body"),
         breathing = "Exhale raising, inhale lowering", tempo = "2-1-3-0"
     ),
-    ExerciseGuide("Plank", "Core/Abs", "Beginner", "Bodyweight",
+    FormGuideEntry("Plank", "Core/Abs", "Beginner", "Bodyweight",
         steps = listOf("Forearms on floor, elbows under shoulders", "Body in straight line from head to heels", "Squeeze glutes and brace core", "Hold for target time (30-90 sec)", "Don't let hips sag or pike up"),
         tips = listOf("Imagine pulling elbows toward toes (engages abs harder)", "Squeeze a coin between your glutes", "Breathe normally — don't hold breath"),
         commonMistakes = listOf("Hips sagging (lower back pain risk)", "Hips too high (pike position)", "Looking forward instead of down"),
         breathing = "Breathe normally throughout — shallow but steady", tempo = "Hold"
     ),
-    ExerciseGuide("Deadlift", "Back/Legs", "Advanced", "Barbell",
+    FormGuideEntry("Deadlift", "Back/Legs", "Advanced", "Barbell",
         steps = listOf("Stand with feet hip-width, bar over mid-foot", "Bend and grip bar just outside knees", "Chest up, back flat, lats engaged", "Drive through heels, bar stays close to shins", "Lock out hips and shoulders together at top"),
         tips = listOf("Bar should scrape your shins — keep it close", "Think about pushing the floor away, not pulling bar up", "Squeeze glutes at lockout — don't hyperextend back"),
         commonMistakes = listOf("Rounding lower back (injury risk!)", "Bar drifting away from body", "Jerking the bar off floor — smooth pull"),
         breathing = "Big breath before pull, hold during rep", tempo = "1-0-3-1"
     ),
-    ExerciseGuide("Face Pull", "Rear Delts", "Beginner", "Cable Machine",
+    FormGuideEntry("Face Pull", "Rear Delts", "Beginner", "Cable Machine",
         steps = listOf("Set cable at face height with rope attachment", "Pull rope to face, splitting ends to either side", "Externally rotate — hands end up beside ears", "Squeeze rear delts for 2 sec", "Return slowly"),
         tips = listOf("Essential for shoulder health — do 3-4x per week", "Light weight, high reps (15-20)", "Great for posture correction"),
         commonMistakes = listOf("Using too much weight", "Not externally rotating at end", "Standing too close to cable"),
         breathing = "Exhale pulling, inhale returning", tempo = "2-2-2-0"
     ),
-    ExerciseGuide("Wrist Curl", "Forearms", "Beginner", "Dumbbell/Barbell",
+    FormGuideEntry("Wrist Curl", "Forearms", "Beginner", "Dumbbell/Barbell",
         steps = listOf("Sit on bench, forearms resting on thighs", "Palms up, wrists hanging over knees", "Curl wrists up, squeezing forearms at top", "Lower slowly to full extension", "Do both palms-up AND palms-down (reverse)"),
         tips = listOf("Train forearms 3-4x/week — they recover fast", "Farmer walks are great for overall forearm size", "Dead hangs build grip AND forearm simultaneously"),
         commonMistakes = listOf("Moving forearms — only wrists should move", "Going too heavy — forearms need high reps (15-25)", "Skipping reverse curls — hits extensors"),
         breathing = "Breathe normally", tempo = "2-1-2-0",
         gripNote = "For angled wrists: use dumbbells instead of barbell — allows natural wrist angle"
     ),
-    ExerciseGuide("Russian Twist", "Abs/Obliques", "Beginner", "Bodyweight/Plate",
+    FormGuideEntry("Russian Twist", "Abs/Obliques", "Beginner", "Bodyweight/Plate",
         steps = listOf("Sit with knees bent, lean back 45°", "Feet off floor (harder) or on floor (easier)", "Rotate torso side to side, touching floor each side", "Keep core braced throughout", "15-20 reps each side"),
         tips = listOf("Start with no weight — add plate when easy", "Slow and controlled — don't use momentum", "Great for waist reduction when combined with deficit"),
         commonMistakes = listOf("Only moving arms, not rotating torso", "Going too fast", "Rounding back"),
@@ -110,7 +110,7 @@ private val GUIDES = listOf(
 
 @Composable
 fun FormGuideScreen() {
-    var selectedGuide by remember { mutableStateOf<ExerciseGuide?>(null) }
+    var selectedGuide by remember { mutableStateOf<FormGuideEntry?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.md),

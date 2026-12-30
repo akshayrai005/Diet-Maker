@@ -53,18 +53,17 @@ class ShareProgressViewModel @Inject constructor(private val repo: AppRepository
         viewModelScope.launch {
             repo.dashboard().fold(
                 onSuccess = { dash ->
-                    val stats = dash.stats
                     _state.value = ShareState(
                         loading = false,
-                        weightNow = stats?.currentWeightKg ?: 0.0,
-                        weightStart = (stats?.currentWeightKg ?: 0.0) + 3.0,
-                        waistNow = stats?.currentWaistCm ?: 0.0,
-                        waistStart = (stats?.currentWaistCm ?: 0.0) + 2.0,
-                        workoutsDone = stats?.workoutsThisWeek ?: 0,
-                        daysLogged = stats?.daysLogged ?: 0,
-                        streakDays = stats?.streakDays ?: 0,
-                        proteinAvg = stats?.avgProteinG ?: 0.0,
-                        sleepAvg = stats?.avgSleepHours ?: 0.0,
+                        weightNow = dash.weight.latestKg ?: 0.0,
+                        weightStart = dash.weight.firstKg ?: ((dash.weight.latestKg ?: 0.0) + 3.0),
+                        waistNow = 0.0,
+                        waistStart = 0.0,
+                        workoutsDone = 0,
+                        daysLogged = 0,
+                        streakDays = dash.streakDays,
+                        proteinAvg = dash.protein.consumed ?: 0.0,
+                        sleepAvg = 0.0,
                     )
                 },
                 onFailure = { _state.value = ShareState(loading = false, error = it.message) },
