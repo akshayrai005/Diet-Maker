@@ -18,11 +18,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 @Composable
 fun LoadingScreen(message: String = "Loading…") {
@@ -79,25 +82,32 @@ fun ShimmerBox(
     modifier: Modifier = Modifier,
     height: Int = 20,
 ) {
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer")
-    val alpha by transition.animateFloat(
-        initialValue = 0.3f, targetValue = 0.7f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(800),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
-        ), label = "shimmerAlpha",
-    )
+    val alphaState = remember { mutableFloatStateOf(0.3f) }
+    LaunchedEffect(Unit) {
+        var goingUp = true
+        while (true) {
+            delay(16L)
+            val current = alphaState.floatValue
+            if (goingUp) {
+                alphaState.floatValue = (current + 0.008f).coerceAtMost(0.7f)
+                if (current >= 0.7f) goingUp = false
+            } else {
+                alphaState.floatValue = (current - 0.008f).coerceAtLeast(0.3f)
+                if (current <= 0.3f) goingUp = true
+            }
+        }
+    }
     Box(
         modifier.height(height.dp).background(
-            MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+            MaterialTheme.colorScheme.onSurface.copy(alpha = alphaState.floatValue),
+            shape = RoundedCornerShape(6.dp),
         ),
     )
 }
 
 @Composable
 fun ShimmerCard(modifier: Modifier = Modifier) {
-    androidx.compose.material3.Card(modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)) {
+    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ShimmerBox(Modifier.fillMaxWidth(0.6f), 16)
             ShimmerBox(Modifier.fillMaxWidth(0.9f), 12)
