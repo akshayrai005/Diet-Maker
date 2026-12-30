@@ -278,6 +278,9 @@ class AppRepository @Inject constructor(
     suspend fun exerciseLogForName(name: String): Result<List<Map<String, Any?>>> =
         runCatching { api.exerciseHistoryForName(name) }
 
+    suspend fun recoveryReport(): Result<Map<String, Any?>> =
+        runCatching { api.recoveryReport() }
+
     /**
      * Trigger the (cold-starting) backend and poll until it answers OK, so the splash can hold
      * until the server is actually up. Bounded (~18s) so it never blocks forever.

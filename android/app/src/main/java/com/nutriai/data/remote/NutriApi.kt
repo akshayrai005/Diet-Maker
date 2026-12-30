@@ -154,6 +154,9 @@ interface NutriApi {
     @GET("coach/exercise-history/{name}")
     suspend fun exerciseHistoryForName(@retrofit2.http.Path("name") name: String): List<Map<String, @JvmSuppressWildcards Any?>>
 
+    @GET("coach/recovery")
+    suspend fun recoveryReport(): Map<String, @JvmSuppressWildcards Any?>
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 

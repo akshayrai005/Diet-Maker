@@ -15,7 +15,7 @@ import { enrichExercise } from './advancedTechniques';
 import { generateFemaleWorkout, generateFemaleDiet, type FemaleProfile } from './femaleProtocol';
 import { generateWeeklyReview, type DayLog, type WeeklyTarget } from './weeklyReview';
 import { checkDeloadNeeded } from './deloadScheduler';
-import { checkDeloadNeeded } from './deloadScheduler';
+import { generateRecoveryReport, type SleepData, type WorkoutData, type NutritionData } from './recoveryTracker';
 
 export const coachRouter = Router();
 
@@ -356,5 +356,62 @@ coachRouter.get(
         };
       });
     res.json(entries);
+  }),
+);
+
+// ---- Recovery Report (sleep + muscle + deficit) ----
+coachRouter.get(
+  '/coach/recovery',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const userId = req.user!.id;
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000);
+
+    const [checkIns, exerciseLogs, foodLogs, calcSnap] = await Promise.all([
+      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.foodLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.calcResultSnapshot.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } }),
+    ]);
+
+    const calc = (calcSnap?.result ?? {}) as { dailyKcal?: number; proteinG?: number };
+
+    const sleepData: SleepData[] = checkIns.map(c => {
+      const d = c.data as any;
+      return { date: c.createdAt.toISOString().slice(0, 10), hoursSlept: d?.sleepHours ?? 7 };
+    });
+
+    const workouts: WorkoutData[] = exerciseLogs.map(l => {
+      const e = l.entry as any;
+      return {
+        date: l.createdAt.toISOString().slice(0, 10),
+        muscleGroups: e?.muscleGroups ?? [e?.muscleGroup ?? 'unknown'],
+        volume: (e?.sets ?? 1) * (e?.reps ?? 0) * (e?.weightKg ?? 0),
+        intensity: e?.rpe ?? 7,
+      };
+    });
+
+    const nutritionData: NutritionData[] = (() => {
+      const byDate = new Map<string, { kcal: number; protein: number }>();
+      for (const log of foodLogs) {
+        const date = log.createdAt.toISOString().slice(0, 10);
+        const e = log.entry as any;
+        const existing = byDate.get(date) ?? { kcal: 0, protein: 0 };
+        existing.kcal += e?.kcal ?? 0;
+        existing.protein += e?.proteinG ?? 0;
+        byDate.set(date, existing);
+      }
+      return Array.from(byDate.entries()).map(([date, v]) => ({
+        date,
+        kcalEaten: v.kcal,
+        proteinG: v.protein,
+        targetKcal: calc.dailyKcal ?? 2000,
+        targetProteinG: calc.proteinG ?? 120,
+      }));
+    })();
+
+    const report = generateRecoveryReport(sleepData, workouts, nutritionData, 500, now);
+    res.json(report);
   }),
 );
