@@ -19,7 +19,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -81,13 +80,14 @@ fun ShimmerBox(
     height: Int = 20,
 ) {
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer")
-    val alpha by transition.animateFloat(
+    val alphaState = transition.animateFloat(
         initialValue = 0.3f, targetValue = 0.7f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             animation = androidx.compose.animation.core.tween(800),
             repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
         ), label = "shimmerAlpha",
     )
+    val alpha = alphaState.value
     Box(
         modifier.height(height.dp).background(
             MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
