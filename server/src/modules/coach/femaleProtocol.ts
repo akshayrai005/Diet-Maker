@@ -177,14 +177,14 @@ export function generateFemaleWorkout(profile: FemaleProfile): FemaleWorkoutDay[
       exercises: [
         HOME_LOWER_BODY[0], HOME_LOWER_BODY[1], HOME_UPPER_BODY[0], HOME_CORE[0],
         HOME_LOWER_BODY[3], HOME_UPPER_BODY[1], HOME_CORE[1], HOME_LOWER_BODY[5],
-      ].map(applyAdj),
+      ].filter((x): x is FemaleExercise => !!x).map(applyAdj),
       duration: '30-35 min',
       warmup, cooldown,
       cycleNote: adj.note || undefined,
     },
     {
       focus: 'Glute Focus + Stretching',
-      exercises: [HOME_LOWER_BODY[0], HOME_LOWER_BODY[3], HOME_LOWER_BODY[4], HOME_LOWER_BODY[7], ...(hasBands ? [BAND_EXERCISES[0], BAND_EXERCISES[1], BAND_EXERCISES[2]] : [])].map(applyAdj),
+      exercises: [HOME_LOWER_BODY[0], HOME_LOWER_BODY[3], HOME_LOWER_BODY[4], HOME_LOWER_BODY[7], ...(hasBands ? [BAND_EXERCISES[0], BAND_EXERCISES[1], BAND_EXERCISES[2]] : [])].filter((x): x is FemaleExercise => !!x).map(applyAdj),
       duration: '25-30 min',
       warmup, cooldown,
       cycleNote: adj.note || undefined,

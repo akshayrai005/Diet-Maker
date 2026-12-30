@@ -1,6 +1,7 @@
-import { Router } from 'express';
-import { prisma } from '../../prisma';
-import { requireAuth, type AuthedRequest, asyncHandler } from '../../middleware';
+import { Router, Response } from 'express';
+import { prisma } from '../../lib/prisma';
+import { requireAuth, type AuthedRequest } from '../../middleware/auth';
+import { asyncHandler } from '../../lib/asyncHandler';
 import { sendPushNotification } from './fcm.service';
 
 export const fcmRouter = Router();
@@ -9,7 +10,7 @@ export const fcmRouter = Router();
 fcmRouter.post(
   '/fcm/register',
   requireAuth,
-  asyncHandler(async (req: AuthedRequest, res) => {
+  asyncHandler(async (req: AuthedRequest, res: Response) => {
     const { token } = req.body;
     if (!token || typeof token !== 'string') {
       res.status(400).json({ error: 'token required' });
@@ -39,7 +40,7 @@ fcmRouter.post(
 fcmRouter.delete(
   '/fcm/unregister',
   requireAuth,
-  asyncHandler(async (req: AuthedRequest, res) => {
+  asyncHandler(async (req: AuthedRequest, res: Response) => {
     const { token } = req.body;
     if (!token) { res.json({ ok: true }); return; }
     await prisma.fcmToken.deleteMany({ where: { token, userId: req.user!.id } });
@@ -51,7 +52,7 @@ fcmRouter.delete(
 fcmRouter.post(
   '/fcm/test',
   requireAuth,
-  asyncHandler(async (req: AuthedRequest, res) => {
+  asyncHandler(async (req: AuthedRequest, res: Response) => {
     const sent = await sendPushNotification(req.user!.id, {
       title: '🔔 Test Notification',
       body: 'FCM is working! You will get meal, water, and workout reminders.',

@@ -242,7 +242,7 @@ coachRouter.get(
     const [foodLogs, exerciseLogs, checkIns, calcSnap] = await Promise.all([
       prisma.foodLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
       prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: weekAgo } } }),
-      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.weeklyCheckin.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
       prisma.calcResultSnapshot.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } }),
     ]);
 
@@ -258,9 +258,8 @@ coachRouter.get(
       const date = log.createdAt.toISOString().slice(0, 10);
       const day = dayMap.get(date);
       if (day) {
-        const e = log.entry as any;
-        day.kcalEaten += e?.kcal ?? 0;
-        day.proteinG += e?.proteinG ?? 0;
+        day.kcalEaten += log.kcal ?? 0;
+        day.proteinG += (log as any).proteinG ?? 0;
       }
     }
     for (const log of exerciseLogs) {
@@ -304,13 +303,13 @@ coachRouter.get(
 
     const [exerciseLogs, checkIns] = await Promise.all([
       prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: sixWeeksAgo } }, orderBy: { createdAt: 'asc' } }),
-      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: sixWeeksAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.weeklyCheckin.findMany({ where: { userId, createdAt: { gte: sixWeeksAgo } }, orderBy: { createdAt: 'asc' } }),
     ]);
 
     const result = checkDeloadNeeded(
       userId,
-      exerciseLogs.map(l => ({ date: l.createdAt.toISOString().slice(0, 10), entry: l.entry as any })),
-      checkIns.map(c => ({ date: c.createdAt.toISOString().slice(0, 10), data: c.data as any })),
+      exerciseLogs.map((l: any) => ({ date: l.createdAt.toISOString().slice(0, 10), entry: { exerciseName: l.exerciseName, sets: l.sets, reps: l.reps, weightKg: l.weightKg } })),
+      checkIns.map((c: any) => ({ date: c.createdAt.toISOString().slice(0, 10), data: c.data as any })),
     );
     res.json(result);
   }),
@@ -328,8 +327,7 @@ coachRouter.get(
     });
     const names = new Set<string>();
     for (const log of logs) {
-      const e = log.entry as any;
-      if (e?.exerciseName) names.add(e.exerciseName);
+      if (log.exerciseName) names.add(log.exerciseName);
     }
     res.json({ exerciseNames: Array.from(names).sort() });
   }),
@@ -339,22 +337,19 @@ coachRouter.get(
   '/coach/exercise-history/:name',
   requireAuth,
   asyncHandler(async (req: AuthedRequest, res) => {
-    const name = decodeURIComponent(req.params.name);
+    const name = decodeURIComponent(req.params.name!);
     const logs = await prisma.exerciseLog.findMany({
       where: { userId: req.user!.id },
       orderBy: { createdAt: 'asc' },
     });
     const entries = logs
-      .filter(l => (l.entry as any)?.exerciseName === name)
-      .map(l => {
-        const e = l.entry as any;
-        return {
-          date: l.createdAt.toISOString().slice(0, 10),
-          sets: e.sets ?? 1,
-          reps: e.reps ?? 0,
-          weightKg: e.weightKg ?? 0,
-        };
-      });
+      .filter(l => l.exerciseName === name)
+      .map(l => ({
+        date: l.createdAt.toISOString().slice(0, 10),
+        sets: l.sets ?? 1,
+        reps: l.reps ?? 0,
+        weightKg: l.weightKg ?? 0,
+      }));
     res.json(entries);
   }),
 );
@@ -369,7 +364,7 @@ coachRouter.get(
     const weekAgo = new Date(now.getTime() - 7 * 86400000);
 
     const [checkIns, exerciseLogs, foodLogs, calcSnap] = await Promise.all([
-      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.weeklyCheckin.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
       prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
       prisma.foodLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
       prisma.calcResultSnapshot.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } }),
@@ -382,24 +377,20 @@ coachRouter.get(
       return { date: c.createdAt.toISOString().slice(0, 10), hoursSlept: d?.sleepHours ?? 7 };
     });
 
-    const workouts: WorkoutData[] = exerciseLogs.map(l => {
-      const e = l.entry as any;
-      return {
-        date: l.createdAt.toISOString().slice(0, 10),
-        muscleGroups: e?.muscleGroups ?? [e?.muscleGroup ?? 'unknown'],
-        volume: (e?.sets ?? 1) * (e?.reps ?? 0) * (e?.weightKg ?? 0),
-        intensity: e?.rpe ?? 7,
-      };
-    });
+    const workouts: WorkoutData[] = exerciseLogs.map(l => ({
+      date: l.createdAt.toISOString().slice(0, 10),
+      muscleGroups: [l.focus ?? 'unknown'],
+      volume: (l.sets ?? 1) * (l.reps ?? 0) * (l.weightKg ?? 0),
+      intensity: (l as any).rpe ?? 7,
+    }));
 
     const nutritionData: NutritionData[] = (() => {
       const byDate = new Map<string, { kcal: number; protein: number }>();
       for (const log of foodLogs) {
         const date = log.createdAt.toISOString().slice(0, 10);
-        const e = log.entry as any;
         const existing = byDate.get(date) ?? { kcal: 0, protein: 0 };
-        existing.kcal += e?.kcal ?? 0;
-        existing.protein += e?.proteinG ?? 0;
+        existing.kcal += log.kcal ?? 0;
+        existing.protein += (log as any).proteinG ?? 0;
         byDate.set(date, existing);
       }
       return Array.from(byDate.entries()).map(([date, v]) => ({

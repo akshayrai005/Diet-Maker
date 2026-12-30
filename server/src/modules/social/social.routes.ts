@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
-import { authMiddleware } from '../../middleware/auth';
+import { prisma } from '../../lib/prisma';
+import { requireAuth, type AuthedRequest } from '../../middleware/auth';
+import { asyncHandler } from '../../lib/asyncHandler';
 
-const prisma = new PrismaClient();
 export const socialRouter = Router();
-socialRouter.use(authMiddleware);
+socialRouter.use(requireAuth as any);
 
 // ---- Friends ----
 
@@ -172,7 +172,7 @@ socialRouter.put('/social/challenge/:id/progress', async (req, res) => {
     });
     for (let i = 0; i < all.length; i++) {
       await prisma.challengeParticipant.update({
-        where: { id: all[i].id },
+        where: { id: all[i]!.id },
         data: { rank: i + 1 },
       });
     }
@@ -201,8 +201,8 @@ socialRouter.get('/social/leaderboard', async (req, res) => {
       const workouts = await prisma.exerciseLog.count({ where: { userId: uid, createdAt: { gte: weekAgo } } });
       const foodLogs = await prisma.foodLog.findMany({ where: { userId: uid, createdAt: { gte: weekAgo } } });
       const totalProtein = foodLogs.reduce((sum, l) => sum + (l.proteinG || 0), 0);
-      const waterLogs = await prisma.waterLog.findMany({ where: { userId: uid, createdAt: { gte: weekAgo } } });
-      const totalWater = waterLogs.reduce((sum, l) => sum + l.ml, 0);
+      const waterLogs = await prisma.waterLog.findMany({ where: { userId: uid, loggedAt: { gte: weekAgo } } });
+      const totalWater = waterLogs.reduce((sum: number, l: any) => sum + (l.amountMl ?? 0), 0);
       const score = workouts * 10 + Math.round(totalProtein / 10) + Math.round(totalWater / 500);
       return {
         userId: uid,

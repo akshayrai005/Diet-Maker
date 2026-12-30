@@ -6,8 +6,8 @@
  * Env vars: FCM_PROJECT_ID, FCM_CLIENT_EMAIL, FCM_PRIVATE_KEY
  */
 
-import { prisma } from '../../prisma';
-import { logger } from '../../logger';
+import { prisma } from '../../lib/prisma';
+import { logger } from '../../lib/logger';
 
 interface FcmMessage {
   title: string;
@@ -105,7 +105,7 @@ export async function sendPushNotification(userId: string, message: FcmMessage):
       } else {
         const err = await res.json() as { error?: { code?: number; message?: string } };
         if (err?.error?.code === 404 || err?.error?.message?.includes('not found')) {
-          await prisma.fcmToken.delete({ where: { id: tokens.find(t => t.token === token)!.id } });
+          await prisma.fcmToken.delete({ where: { id: tokens.find((t: any) => t.token === token)!.id } });
           logger.info(`Removed stale FCM token for user ${userId}`);
         } else {
           logger.warn({ err, userId }, 'FCM send failed');

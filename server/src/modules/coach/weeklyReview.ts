@@ -196,7 +196,7 @@ export function generateWeeklyReview(days: DayLog[], target: WeeklyTarget): Week
   const streakDays = (() => {
     let streak = 0;
     for (let i = days.length - 1; i >= 0; i--) {
-      if (days[i].kcalEaten > 0 || days[i].workoutDone) streak++;
+      if (days[i]!.kcalEaten > 0 || days[i]!.workoutDone) streak++;
       else break;
     }
     return streak;
@@ -217,6 +217,6 @@ export function generateWeeklyReview(days: DayLog[], target: WeeklyTarget): Week
     },
     streakDays,
     bestDay: scored[0]?.date ?? null,
-    worstDay: scored.length > 1 ? scored[scored.length - 1].date : null,
+    worstDay: scored.length > 1 ? scored[scored.length - 1]!.date : null,
   };
 }
