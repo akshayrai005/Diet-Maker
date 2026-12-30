@@ -57,17 +57,21 @@ import javax.inject.Inject
  * time the splash ends. `ready` flips true as soon as the server answers (or the ping fails fast).
  */
 @HiltViewModel
-class SplashViewModel @Inject constructor(private val repository: AppRepository) : ViewModel() {
+class SplashViewModel @Inject constructor(
+    private val repository: AppRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
+) : ViewModel() {
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
     init {
         viewModelScope.launch {
             repository.warmup()
-            // If already signed in, prefetch the dashboard while the splash is up so Home opens
-            // straight away instead of showing the "waking up" state.
             runCatching {
-                if (repository.isLoggedIn.first()) repository.dashboard()
+                if (repository.isLoggedIn.first()) {
+                    repository.dashboard()
+                    com.nutriai.notifications.FcmTokenSync.syncIfNeeded(appContext, repository)
+                }
             }
             _ready.value = true
         }

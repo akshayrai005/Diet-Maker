@@ -281,6 +281,15 @@ class AppRepository @Inject constructor(
     suspend fun recoveryReport(): Result<Map<String, Any?>> =
         runCatching { api.recoveryReport() }
 
+    suspend fun registerFcmToken(token: String): Result<Map<String, Any?>> =
+        runCatching { api.registerFcmToken(mapOf("token" to token)) }
+
+    suspend fun unregisterFcmToken(token: String): Result<Map<String, Any?>> =
+        runCatching { api.unregisterFcmToken(mapOf("token" to token)) }
+
+    suspend fun testFcmPush(): Result<Map<String, Any?>> =
+        runCatching { api.testFcmPush() }
+
     /**
      * Trigger the (cold-starting) backend and poll until it answers OK, so the splash can hold
      * until the server is actually up. Bounded (~18s) so it never blocks forever.

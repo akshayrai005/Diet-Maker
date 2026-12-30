@@ -157,6 +157,15 @@ interface NutriApi {
     @GET("coach/recovery")
     suspend fun recoveryReport(): Map<String, @JvmSuppressWildcards Any?>
 
+    @POST("fcm/register")
+    suspend fun registerFcmToken(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+
+    @retrofit2.http.HTTP(method = "DELETE", path = "fcm/unregister", hasBody = true)
+    suspend fun unregisterFcmToken(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+
+    @POST("fcm/test")
+    suspend fun testFcmPush(): Map<String, @JvmSuppressWildcards Any?>
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 

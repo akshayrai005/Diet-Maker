@@ -98,6 +98,15 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- FCM push notification service — survives OEM battery killers via Google Play Services -->
+        <service
+            android:name=".notifications.KaizenFcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
