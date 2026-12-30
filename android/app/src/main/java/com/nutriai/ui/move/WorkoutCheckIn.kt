@@ -80,7 +80,7 @@ class FocusViewModel @Inject constructor(private val repository: AppRepository) 
 private fun KaizenPopup(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface)
                 .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)),
         ) {
             Text(
@@ -240,7 +240,7 @@ fun SessionBuilderDialog(groups: List<TrainGroup>, onDone: () -> Unit, vm: Focus
                                 }
                                 if (exercises.isNotEmpty()) {
                                     Column(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White)
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface)
                                             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp)).padding(vertical = 10.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {

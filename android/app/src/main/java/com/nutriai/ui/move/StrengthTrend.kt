@@ -149,7 +149,7 @@ private fun StrengthTrendContent(trends: List<StrengthTrend>) {
                     .semantics { contentDescription = "Select exercise. Current: ${selected.exerciseName}" },
                 shape = RoundedCornerShape(14.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(0.dp),
             ) {
                 Row(

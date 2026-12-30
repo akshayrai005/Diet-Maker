@@ -660,7 +660,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 }
             } else {
                 Box(
-                    Modifier.fillMaxWidth().height(262.dp).clip(RoundedCornerShape(12.dp)).background(Color.White)
+                    Modifier.fillMaxWidth().height(262.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
                         .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
                         .clickable { showPicker = true },
                     contentAlignment = Alignment.Center,
@@ -974,7 +974,7 @@ private fun ExerciseGridCard(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         border = androidx.compose.foundation.BorderStroke(if (done) 2.dp else 1.dp, if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(0.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Box(Modifier.fillMaxSize()) {
             // Done tick (theme colour) once the exercise has been logged today.
@@ -1227,7 +1227,7 @@ private fun LogExerciseDialog(exercise: ExerciseItem, onDismiss: () -> Unit, onC
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)),
         ) {
             Text(

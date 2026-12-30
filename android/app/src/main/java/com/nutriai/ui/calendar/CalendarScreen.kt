@@ -486,7 +486,7 @@ fun CalendarScreen(
                         Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         elevation = CardDefaults.cardElevation(5.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     ) {
                         Column {
                             Row(
@@ -733,7 +733,7 @@ private fun FoodDetailDialog(item: com.nutriai.data.remote.dto.MealItem, onRecip
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)),
         ) {
             // colourful header: food name + amount

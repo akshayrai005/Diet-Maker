@@ -34,30 +34,30 @@ const PROGRAMS: Record<string, DayTemplate[][]> = {
   'muscular:gym': [
     // Block A
     [
-      { focus: 'Chest', exercises: [s('Barbell bench press', 4, '8-10'), s('Incline dumbbell press', 4, '10-12'), s('Cable fly', 3, '12-15'), s('Chest dips', 3, '10'), s('Push-up burnout', 2, 'AMRAP')] },
-      { focus: 'Back', exercises: [s('Deadlift', 4, '6-8'), s('Lat pulldown', 4, '10-12'), s('Barbell row', 4, '8-10'), s('Seated cable row', 3, '12'), s('Cable rear delt row with rope', 3, '15')] },
-      { focus: 'Shoulders', exercises: [s('Overhead barbell press', 4, '8-10'), s('Lateral raise', 4, '12-15'), s('Rear-delt fly', 3, '15'), s('Front raise', 3, '12'), s('Barbell shrugs', 3, '15')] },
-      { focus: 'Biceps & Forearms', exercises: [s('Barbell curl', 4, '10-12'), s('Incline dumbbell curl', 3, '12'), s('Hammer curl', 3, '12'), s('Concentration curl', 3, '12'), s('Wrist curl', 3, '20')] },
-      { focus: 'Triceps & Core', exercises: [s('Close-grip bench press', 4, '10'), s('Rope pushdown', 4, '12-15'), s('Overhead extension', 3, '12'), s('Bench dips', 3, '15'), m('Plank', 3, '60s')] },
-      { focus: 'Legs & Abs', exercises: [s('Back squat', 4, '8-10'), s('Leg press', 3, '12'), s('Romanian deadlift', 3, '10'), s('Leg curl', 3, '12'), s('Standing calf raise', 4, '15'), s('Hanging leg raise', 3, '15')] },
+      { focus: 'Chest', exercises: [s('Barbell bench press', 4, '8-10'), s('Incline dumbbell press', 4, '10-12'), s('Cable fly', 3, '12-15'), s('Chest dips', 3, '10'), s('Decline dumbbell press', 3, '10-12'), s('Pec-deck fly', 3, '15'), s('Push-up burnout', 2, 'AMRAP')] },
+      { focus: 'Back', exercises: [s('Deadlift', 4, '6-8'), s('Lat pulldown', 4, '10-12'), s('Barbell row', 4, '8-10'), s('Seated cable row', 3, '12'), s('Cable rear delt row with rope', 3, '15'), s('Straight-arm pulldown', 3, '12'), s('Face pull', 3, '15')] },
+      { focus: 'Shoulders', exercises: [s('Overhead barbell press', 4, '8-10'), s('Lateral raise', 4, '12-15'), s('Rear-delt fly', 3, '15'), s('Front raise', 3, '12'), s('Cable lateral raise', 3, '15'), s('Barbell shrugs', 3, '15'), s('Upright row', 3, '12')] },
+      { focus: 'Biceps & Forearms', exercises: [s('Barbell curl', 4, '10-12'), s('Incline dumbbell curl', 3, '12'), s('Hammer curl', 3, '12'), s('Concentration curl', 3, '12'), s('Spider curl', 3, '12'), s('Wrist curl', 3, '20'), s('Reverse curl', 3, '15')] },
+      { focus: 'Triceps & Core', exercises: [s('Close-grip bench press', 4, '10'), s('Rope pushdown', 4, '12-15'), s('Overhead extension', 3, '12'), s('Bench dips', 3, '15'), s('Skull crushers', 3, '12'), s('Kickbacks', 3, '15'), m('Plank', 3, '60s'), m('Hanging leg raise', 3, '15')] },
+      { focus: 'Legs & Abs', exercises: [s('Back squat', 4, '8-10'), s('Leg press', 3, '12'), s('Romanian deadlift', 3, '10'), s('Leg curl', 3, '12'), s('Leg extension', 3, '15'), s('Standing calf raise', 4, '15'), s('Hanging leg raise', 3, '15'), s('Cable crunch', 3, '20')] },
     ],
     // Block B (weeks 5-8) - new angles/variations
     [
-      { focus: 'Chest', exercises: [s('Incline barbell press', 4, '8-10'), s('Flat dumbbell press', 4, '10-12'), s('Pec-deck fly', 3, '15'), s('Decline press', 3, '10'), s('Cable crossover', 3, '15')] },
-      { focus: 'Back', exercises: [s('Pull-ups (weighted)', 4, '8'), s('T-bar row', 4, '10'), s('Single-arm dumbbell row', 3, '12'), s('Straight-arm pulldown', 3, '15'), s('Back extension', 3, '15')] },
-      { focus: 'Shoulders', exercises: [s('Arnold press', 4, '10'), s('Cable lateral raise', 4, '15'), s('Reverse pec-deck', 3, '15'), s('Upright row', 3, '12'), s('Dumbbell shrugs', 3, '15')] },
-      { focus: 'Biceps & Forearms', exercises: [s('EZ-bar curl', 4, '10'), s('Cable curl', 3, '12'), s('Preacher curl', 3, '12'), s('Reverse curl', 3, '15'), s("Farmer's carry", 3, '40m')] },
-      { focus: 'Triceps & Core', exercises: [s('Skull crushers', 4, '10'), s('Single-arm pushdown', 3, '15'), s('Kickbacks', 3, '15'), s('Diamond push-ups', 3, 'AMRAP'), s('Cable crunch', 3, '20')] },
-      { focus: 'Legs & Abs', exercises: [s('Front squat', 4, '8'), s('Hack squat', 3, '12'), s('Walking lunges', 3, '12'), s('Leg extension', 3, '15'), s('Seated calf raise', 4, '20'), s('Ab wheel rollout', 3, '12')] },
+      { focus: 'Chest', exercises: [s('Incline barbell press', 4, '8-10'), s('Flat dumbbell press', 4, '10-12'), s('Pec-deck fly', 3, '15'), s('Decline press', 3, '10'), s('Cable crossover', 3, '15'), s('Chest dips', 3, '12'), s('Svend press', 3, '15')] },
+      { focus: 'Back', exercises: [s('Pull-ups (weighted)', 4, '8'), s('T-bar row', 4, '10'), s('Single-arm dumbbell row', 3, '12'), s('Straight-arm pulldown', 3, '15'), s('Back extension', 3, '15'), s('Face pull', 3, '15'), s('Cable pullover', 3, '12')] },
+      { focus: 'Shoulders', exercises: [s('Arnold press', 4, '10'), s('Cable lateral raise', 4, '15'), s('Reverse pec-deck', 3, '15'), s('Upright row', 3, '12'), s('Dumbbell shrugs', 3, '15'), s('Face pull', 3, '15'), s('Rear-delt row', 3, '12')] },
+      { focus: 'Biceps & Forearms', exercises: [s('EZ-bar curl', 4, '10'), s('Cable curl', 3, '12'), s('Preacher curl', 3, '12'), s('Reverse curl', 3, '15'), s('Rope hammer curl', 3, '12'), s("Farmer's carry", 3, '40m'), s('Plate pinch hold', 3, '30s')] },
+      { focus: 'Triceps & Core', exercises: [s('Skull crushers', 4, '10'), s('Single-arm pushdown', 3, '15'), s('Kickbacks', 3, '15'), s('Diamond push-ups', 3, 'AMRAP'), s('Cable overhead extension', 3, '12'), s('Cable crunch', 3, '20'), m('Plank', 3, '60s')] },
+      { focus: 'Legs & Abs', exercises: [s('Front squat', 4, '8'), s('Hack squat', 3, '12'), s('Walking lunges', 3, '12'), s('Leg extension', 3, '15'), s('Leg curl', 3, '12'), s('Seated calf raise', 4, '20'), s('Ab wheel rollout', 3, '12'), s('Russian twist', 3, '20')] },
     ],
     // Block C (weeks 9-12)
     [
-      { focus: 'Chest', exercises: [s('Dumbbell bench press', 4, '10'), s('Incline cable press', 4, '12'), s('Machine chest press', 3, '12'), s('Weighted dips', 3, '10'), s('Svend press', 3, '15')] },
-      { focus: 'Back', exercises: [s('Rack pulls', 4, '6'), s('Wide-grip pulldown', 4, '10'), s('Chest-supported row', 3, '12'), s('Cable pullover', 3, '15'), s('Reverse fly', 3, '15')] },
-      { focus: 'Shoulders', exercises: [s('Push press', 4, '6'), s('Machine shoulder press', 4, '10'), s('Leaning cable lateral', 3, '15'), s('Rear-delt row', 3, '15'), s('Barbell shrugs', 4, '12')] },
-      { focus: 'Biceps & Forearms', exercises: [s('Dumbbell curl', 4, '10'), s('Spider curl', 3, '12'), s('Rope hammer curl', 3, '12'), s('Zottman curl', 3, '12'), s('Reverse wrist curl', 3, '20')] },
-      { focus: 'Triceps & Core', exercises: [s('Weighted dips', 4, '10'), s('Cable overhead extension', 3, '12'), s('JM press', 3, '10'), s('Rope pushdown', 3, '15'), m('Hanging knee raise', 3, '15')] },
-      { focus: 'Legs & Abs', exercises: [s('Deadlift', 4, '5'), s('Bulgarian split squat', 3, '10'), s('Leg press', 3, '15'), s('Nordic curl', 3, '8'), s('Standing calf raise', 4, '20'), s('Cable crunch', 3, '20')] },
+      { focus: 'Chest', exercises: [s('Dumbbell bench press', 4, '10'), s('Incline cable press', 4, '12'), s('Machine chest press', 3, '12'), s('Weighted dips', 3, '10'), s('Svend press', 3, '15'), s('Cable crossover', 3, '15'), s('Incline dumbbell fly', 3, '12')] },
+      { focus: 'Back', exercises: [s('Rack pulls', 4, '6'), s('Wide-grip pulldown', 4, '10'), s('Chest-supported row', 3, '12'), s('Cable pullover', 3, '15'), s('Reverse fly', 3, '15'), s('Meadows row', 3, '12'), s('Lat prayer', 3, '15')] },
+      { focus: 'Shoulders', exercises: [s('Push press', 4, '6'), s('Machine shoulder press', 4, '10'), s('Leaning cable lateral', 3, '15'), s('Rear-delt row', 3, '15'), s('Barbell shrugs', 4, '12'), s('Lu raise', 3, '12'), s('Reverse pec-deck', 3, '15')] },
+      { focus: 'Biceps & Forearms', exercises: [s('Dumbbell curl', 4, '10'), s('Spider curl', 3, '12'), s('Rope hammer curl', 3, '12'), s('Zottman curl', 3, '12'), s('Reverse wrist curl', 3, '20'), s('Preacher curl', 3, '12'), s('Plate pinch hold', 3, '30s')] },
+      { focus: 'Triceps & Core', exercises: [s('Weighted dips', 4, '10'), s('Cable overhead extension', 3, '12'), s('JM press', 3, '10'), s('Rope pushdown', 3, '15'), s('Single-arm pushdown', 3, '15'), m('Hanging knee raise', 3, '15'), m('Cable crunch', 3, '20')] },
+      { focus: 'Legs & Abs', exercises: [s('Deadlift', 4, '5'), s('Bulgarian split squat', 3, '10'), s('Leg press', 3, '15'), s('Nordic curl', 3, '8'), s('Leg extension', 3, '15'), s('Standing calf raise', 4, '20'), s('Cable crunch', 3, '20'), s('Ab wheel rollout', 3, '12')] },
     ],
   ],
 

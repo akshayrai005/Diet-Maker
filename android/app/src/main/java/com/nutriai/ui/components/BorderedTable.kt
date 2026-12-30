@@ -87,7 +87,7 @@ fun BorderedTable(
     }
 
     val shape = RoundedCornerShape(14.dp)
-    Column(modifier.fillMaxWidth().shadow(3.dp, shape).clip(shape).border(1.5.dp, accent, shape).background(Color.White)) {
+    Column(modifier.fillMaxWidth().shadow(3.dp, shape).clip(shape).border(1.5.dp, accent, shape).background(MaterialTheme.colorScheme.surface)) {
         if (title != null) {
             // Tap the coloured bar to fold the section away or open it again.
             Box(

@@ -544,7 +544,7 @@ private fun YogaPoseThumb(name: String, cue: String, modifier: Modifier = Modifi
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
-                        Modifier.fillMaxWidth().heightIn(min = 240.dp).clip(Sharp).background(Color.White),
+                        Modifier.fillMaxWidth().heightIn(min = 240.dp).clip(Sharp).background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center,
                     ) {
                         AsyncImage(
