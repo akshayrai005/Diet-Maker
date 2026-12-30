@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -160,9 +161,22 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
 
                                 Spacer(Modifier.height(10.dp))
                                 Text("💡 How to hit ${m.proteinG.toInt()}g protein:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4527A0))
+                                Spacer(Modifier.height(6.dp))
                                 val proteinPlan = buildProteinPlan(m.proteinG.toInt())
                                 proteinPlan.forEach { line ->
-                                    Text(line, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), modifier = Modifier.padding(vertical = 1.dp))
+                                    val emoji = line.take(2)
+                                    val text = line.drop(2).trim()
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(Color(0xFF4527A0).copy(alpha = 0.06f))
+                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Text(emoji, fontSize = 14.sp)
+                                        Text(text, style = MaterialTheme.typography.labelSmall, color = Color(0xFF37474F), modifier = Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }
@@ -324,18 +338,38 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
 
 @Composable
 private fun MacroRow(label: String, value: String, sub: String, color: Color) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
+        elevation = CardDefaults.cardElevation(2.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-            Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = color)
-            Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Box(
+                    Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label.take(2), fontSize = 16.sp)
+                }
+                Column {
+                    Text(label.drop(2).trim(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Box(
+                Modifier.clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.18f)).padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = color)
+            }
         }
     }
 }
@@ -356,13 +390,17 @@ private fun buildProteinPlan(targetG: Int): List<String> {
 @Composable
 private fun SummaryChip(modifier: Modifier, emoji: String, label: String) {
     Card(
-        modifier, shape = RoundedCornerShape(10.dp),
+        modifier, shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(1.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
     ) {
-        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(emoji, fontSize = 16.sp)
-            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(emoji, fontSize = 20.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, maxLines = 1, fontSize = 11.sp)
         }
     }
 }
@@ -398,16 +436,16 @@ private fun TimelineBlock(block: ScheduleBlock) {
             Modifier.weight(1f),
             shape = RoundedCornerShape(10.dp),
             colors = CardDefaults.cardColors(containerColor = bgColor),
-            elevation = CardDefaults.cardElevation(0.dp),
+            elevation = CardDefaults.cardElevation(3.dp),
         ) {
-            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(block.emoji, fontSize = 20.sp)
+            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(block.emoji, fontSize = 22.sp)
                 Column(Modifier.weight(1f)) {
                     Text(block.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = accentColor)
                     Text(block.detail, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F), lineHeight = 16.sp)
                     if (!block.exercises.isNullOrEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        block.exercises!!.take(6).forEach { ex ->
+                        block.exercises!!.forEach { ex ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 com.nutriai.ui.move.ExerciseDemo(name = ex.name, muscleGroup = ex.muscleGroup, sizeDp = 32)
                                 Text("${ex.name}: ${ex.sets}×${ex.reps}", style = MaterialTheme.typography.labelSmall, color = accentColor, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))

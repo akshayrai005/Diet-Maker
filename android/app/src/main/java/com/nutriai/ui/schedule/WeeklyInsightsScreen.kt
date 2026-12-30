@@ -33,7 +33,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(0.dp)
+private val CardShape = RoundedCornerShape(14.dp)
 
 data class InsightScores(
     val overall: Int = 0, val grade: String = "?",
@@ -126,7 +126,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
         }
 
         // Overall score
-        Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.padding(Spacing.lg).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Week Score", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text("${state.scores.overall}/100", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -136,7 +136,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
         }
 
         // Category scores
-        Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ScoreBar("🍽️ Nutrition", state.scores.nutrition, Color(0xFF10B981))
                 ScoreBar("🏋️ Training", state.scores.training, Color(0xFF3B82F6))
@@ -147,7 +147,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
 
         // Highlights
         if (state.highlights.isNotEmpty()) {
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f))) {
+            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("✅ Highlights", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF10B981))
                     state.highlights.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -157,7 +157,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
 
         // Warnings
         if (state.warnings.isNotEmpty()) {
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f))) {
+            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("⚠️ Needs Attention", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444))
                     state.warnings.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -167,7 +167,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
 
         // Next week adjustments
         if (state.nextWeek.adjustments.isNotEmpty()) {
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Text("📋 Next Week Plan", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     if (state.nextWeek.calorieAdjustment != 0) {
@@ -194,7 +194,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
         // Best/worst day
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             state.bestDay?.let {
-                Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(end = 4.dp)) {
+                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(end = 4.dp)) {
                     Column(Modifier.padding(Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🏆 Best Day", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         Text(it.takeLast(5), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -202,7 +202,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
                 }
             }
             state.worstDay?.let {
-                Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                     Column(Modifier.padding(Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("📉 Weakest Day", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         Text(it.takeLast(5), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

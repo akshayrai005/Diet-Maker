@@ -120,6 +120,31 @@ fun HealthHubScreen(vm: HealthHubViewModel = hiltViewModel()) {
                         Text("Check my comeback status")
                     }
                 }
+                if (s.comeback == null && !s.loading) {
+                    item {
+                        Card(
+                            Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)),
+                            elevation = CardDefaults.cardElevation(3.dp),
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Text("🔄 Missed a few days?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFF1565C0))
+                                Spacer(Modifier.height(6.dp))
+                                Text("Tap the button above to get a personalized comeback plan. We'll check how many days you've been off and create a gradual ramp-back plan so you don't get injured.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F))
+                                Spacer(Modifier.height(8.dp))
+                                listOf(
+                                    "💪 2 days off → Start at 80% volume",
+                                    "📅 4 days off → 3-day ramp-back plan",
+                                    "🏥 6+ days off → Full recovery protocol with nutrition adjustments",
+                                ).forEach { tip ->
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(tip, style = MaterialTheme.typography.labelSmall, color = Color(0xFF37474F))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 s.comeback?.let { cb ->
                     item { ComebackCard(cb) }
                     items(cb.dailyPlan) { day -> ComebackDayCard(day) }
@@ -166,19 +191,43 @@ fun HealthHubScreen(vm: HealthHubViewModel = hiltViewModel()) {
                     }
                 }
                 s.femalePlan?.let { fp ->
-                    // Diet summary
+                    // Diet header card
                     item {
-                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFCE4EC))) {
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(4.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFCE4EC))) {
                             Column(Modifier.padding(Spacing.md)) {
-                                Text("🍽️ ${fp.firstName}'s Daily Diet", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFFC2185B))
-                                Text("${fp.diet.dailyKcal} kcal · P:${fp.diet.proteinG}g · C:${fp.diet.carbG}g · F:${fp.diet.fatG}g", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(8.dp))
-                                fp.diet.meals.forEach { m ->
-                                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                                        Text("${m.time}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(65.dp), color = Color(0xFFC2185B))
-                                        Text(m.meal, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                                        Text("${m.proteinG}g P", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+                                Text("🍽️ ${fp.firstName}'s Daily Diet", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFFC2185B))
+                                Spacer(Modifier.height(6.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    MacroChip("🔥", "${fp.diet.dailyKcal}", "kcal", Color(0xFFE65100))
+                                    MacroChip("💪", "${fp.diet.proteinG}g", "protein", Color(0xFFD32F2F))
+                                    MacroChip("🌾", "${fp.diet.carbG}g", "carbs", Color(0xFF388E3C))
+                                    MacroChip("🧈", "${fp.diet.fatG}g", "fat", Color(0xFFF57C00))
+                                }
+                            }
+                        }
+                    }
+                    // Meal cards
+                    items(fp.diet.meals) { m ->
+                        Card(
+                            Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFC2185B).copy(alpha = 0.1f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(m.time.take(5), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFFC2185B), fontSize = 10.sp)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.meal, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                                }
+                                Box(
+                                    Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFD32F2F).copy(alpha = 0.1f)).padding(horizontal = 8.dp, vertical = 4.dp),
+                                ) {
+                                    Text("${m.proteinG}g P", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F))
                                 }
                             }
                         }
@@ -187,22 +236,38 @@ fun HealthHubScreen(vm: HealthHubViewModel = hiltViewModel()) {
                     if (fp.diet.avoid.isNotEmpty()) item { BulletSection("🚫 Avoid", fp.diet.avoid, Color(0xFFD32F2F)) }
 
                     // Weekly workout
-                    item { Text("🏋️‍♀️ Weekly Home Workout", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold) }
+                    item {
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF3E5F5))) {
+                            Text("🏋️‍♀️ Weekly Home Workout", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFF7B1FA2), modifier = Modifier.padding(Spacing.md))
+                        }
+                    }
                     items(fp.workout) { day ->
-                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))) {
-                            Column(Modifier.padding(Spacing.sm)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(day.focus, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                    Text(day.duration, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(day.focus, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF7B1FA2))
+                                    Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFF7B1FA2).copy(alpha = 0.1f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                        Text(day.duration, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF7B1FA2))
+                                    }
                                 }
-                                day.cycleNote?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFFC2185B), modifier = Modifier.padding(vertical = 4.dp)) }
+                                day.cycleNote?.let {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFFC2185B), fontWeight = FontWeight.Medium)
+                                }
+                                Spacer(Modifier.height(6.dp))
                                 day.exercises.forEach { ex ->
-                                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                                        Text("•", Modifier.width(16.dp))
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF7B1FA2).copy(alpha = 0.04f)).padding(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
                                         Column(Modifier.weight(1f)) {
                                             Text("${ex.name} — ${ex.sets}×${ex.reps}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                                             Text(ex.cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                                            if (ex.equipment != "none") Text("Equipment: ${ex.equipment}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF7B1FA2), fontSize = 9.sp)
+                                        }
+                                        if (ex.equipment != "none") {
+                                            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color(0xFF7B1FA2).copy(alpha = 0.1f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                                                Text(ex.equipment, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, color = Color(0xFF7B1FA2))
+                                            }
                                         }
                                     }
                                 }
@@ -217,7 +282,7 @@ fun HealthHubScreen(vm: HealthHubViewModel = hiltViewModel()) {
 
 @Composable
 private fun ComebackCard(cb: ComebackPlan) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD))) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD))) {
         Column(Modifier.padding(Spacing.md)) {
             Text(if (cb.daysOff <= 1) "✅ No break detected!" else "🔄 ${cb.daysOff} days since last workout", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFF1565C0))
             if (cb.rampDays > 0) Text("Ramp-back: ${cb.rampDays} days at ${(cb.volumeMultiplier * 100).toInt()}% volume", style = MaterialTheme.typography.labelMedium)
@@ -284,7 +349,7 @@ private fun SickDaySelector(onSelect: (String, Int, Boolean) -> Unit) {
 
 @Composable
 private fun SickDayCard(sd: SickDayPlan) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = if (sd.canTrain) Color(0xFFE8F5E9) else Color(0xFFFFEBEE))) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = if (sd.canTrain) Color(0xFFE8F5E9) else Color(0xFFFFEBEE))) {
         Column(Modifier.padding(Spacing.md)) {
             Text(if (sd.canTrain) "✅ Light training OK" else "🛑 FULL REST — No training", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = if (sd.canTrain) Color(0xFF2E7D32) else Color(0xFFC62828))
             Text(sd.trainingAdvice, style = MaterialTheme.typography.bodySmall, color = Color(0xFF37474F))
@@ -297,8 +362,21 @@ private fun SickDayCard(sd: SickDayPlan) {
 }
 
 @Composable
+@Composable
+private fun MacroChip(emoji: String, value: String, label: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(color.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) { Text(emoji, fontSize = 16.sp) }
+        Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
 private fun BulletSection(title: String, items: List<String>, color: Color) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, color.copy(alpha = 0.2f))) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(2.dp), border = BorderStroke(1.dp, color.copy(alpha = 0.2f))) {
         Column(Modifier.padding(Spacing.sm)) {
             Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = color)
             items.forEach { item ->
