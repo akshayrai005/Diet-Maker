@@ -79,7 +79,7 @@ import javax.inject.Inject
 // server. Not medical advice. Mirrors the cycle/discipline/wellness features.
 // ---------------------------------------------------------------------------
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private const val DEFAULT_DISCLAIMER =
     "Educational, not medical advice. Confirm any result with your doctor."

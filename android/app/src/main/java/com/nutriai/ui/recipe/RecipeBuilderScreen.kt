@@ -80,7 +80,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private val fieldColors: @Composable () -> androidx.compose.material3.TextFieldColors = {
     OutlinedTextFieldDefaults.colors(

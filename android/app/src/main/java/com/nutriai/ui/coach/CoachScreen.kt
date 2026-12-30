@@ -55,7 +55,7 @@ import com.nutriai.ui.home.ChatViewModel
 import com.nutriai.ui.theme.BrandGreen
 import com.nutriai.ui.theme.Spacing
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private val QuickSuggestions = listOf(
     "What should I eat now?",

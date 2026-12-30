@@ -1,5 +1,6 @@
 package com.nutriai.ui.move
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import android.os.Build
 import android.os.VibrationEffect
@@ -54,7 +55,9 @@ import androidx.compose.ui.unit.sp
 import com.nutriai.ui.theme.BrandGreen
 import com.nutriai.ui.theme.Spacing
 import kotlinx.coroutines.delay
-import androidx.compose.ui.graphics.RectangleShape as Sharp
+
+private val Sharp = RoundedCornerShape(14.dp)
+
 
 private data class TimerPreset(val seconds: Int, val label: String)
 
@@ -239,26 +242,21 @@ fun RestTimerScreen(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(Spacing.xl))
 
-        // Tips
-        Card(
-            shape = Sharp,
-            elevation = CardDefaults.cardElevation(2.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        ) {
-            Column(Modifier.padding(Spacing.md)) {
-                Text("💡 Rest Tips", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(Spacing.xs))
-                listOf(
-                    "Strength (1-5 reps) → 3-5 min rest",
-                    "Hypertrophy (6-12 reps) → 60-120s rest",
-                    "Endurance (12+ reps) → 30-60s rest",
-                    "Supersets → 0s between, 90s after pair",
-                    "Don't scroll phone — stay focused 💪",
-                ).forEach {
-                    Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
+        // Tips as a proper table
+        com.nutriai.ui.components.BorderedTable(
+            title = "💡 Rest Tips",
+            headers = listOf("Training Style", "Reps", "Rest Time"),
+            rows = listOf(
+                listOf("Strength", "1-5", "3-5 min"),
+                listOf("Hypertrophy", "6-12", "60-120s"),
+                listOf("Endurance", "12+", "30-60s"),
+                listOf("Supersets", "—", "0s / 90s after"),
+            ),
+            weights = listOf(1.2f, 0.8f, 1f),
+            accent = Color(0xFF7B1FA2),
+            startExpanded = true,
+            centeredColumns = setOf(1, 2),
+        )
     }
 }
 

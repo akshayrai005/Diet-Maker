@@ -36,7 +36,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(0.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class ExHistoryEntry(
     val date: String,

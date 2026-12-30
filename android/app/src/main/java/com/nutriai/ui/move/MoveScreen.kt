@@ -101,7 +101,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 /** Accent color for the Move screen — follows the user's chosen accent. */
 private val MoveAccent: Color
@@ -622,10 +622,13 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
         }
         // Auto-fill from server plan when user hasn't manually picked exercises yet.
         val manualPicked = sessionPicks.mapNotNull { n -> ExerciseCatalog.entries.firstOrNull { it.item.name == n }?.item }
+        val warmupExercises = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.warmup.orEmpty() else emptyList()
+        val cooldownExercises = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.cooldown.orEmpty() else emptyList()
+        val cardioExercise = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.cardio else null
         val autoPlan = if (manualPicked.isEmpty() && !showTomorrow) {
             val todayExercises = shownDay?.exercises.orEmpty()
             val coreExercises = shownDay?.core.orEmpty()
-            val allExercises = todayExercises + coreExercises
+            val allExercises = todayExercises + coreExercises + listOfNotNull(cardioExercise)
             allExercises.ifEmpty { null }
         } else null
         val isAutoFilled = autoPlan != null
@@ -637,6 +640,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 Card(
                     Modifier.fillMaxWidth(), shape = Sharp,
                     colors = CardDefaults.cardColors(containerColor = KaizenBlue.copy(alpha = 0.08f)),
+                    elevation = CardDefaults.cardElevation(3.dp),
                 ) {
                     Row(Modifier.padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("🤖", fontSize = 18.sp)
@@ -644,6 +648,41 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                             Text("AI-assigned · ${shownDay?.focus ?: "Today"}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
                             Text("Tap any exercise to log it, or 🔄 to swap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                }
+            }
+        }
+
+        // ---- WARM-UP SECTION ----
+        if (warmupExercises.isNotEmpty()) {
+            item(span = { GridItemSpan(2) }) {
+                Card(
+                    Modifier.fillMaxWidth(), shape = Sharp,
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                    elevation = CardDefaults.cardElevation(3.dp),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text("🔥 Warm-Up (${warmupExercises.size} exercises)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE65100))
+                        Text("Light movements to prepare your muscles", style = MaterialTheme.typography.labelSmall, color = Color(0xFFBF360C))
+                    }
+                }
+            }
+            items(warmupExercises.size) { i ->
+                ExerciseGridCard(ex = warmupExercises[i], onClick = { logTarget = warmupExercises[i] }, done = warmupExercises[i].name.lowercase().trim() in state.todayLoggedNames)
+            }
+        }
+
+        // ---- MAIN WORKOUT SECTION ----
+        if (isAutoFilled && picked.isNotEmpty()) {
+            item(span = { GridItemSpan(2) }) {
+                Card(
+                    Modifier.fillMaxWidth(), shape = Sharp,
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8EAF6)),
+                    elevation = CardDefaults.cardElevation(3.dp),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text("💪 Main Workout (${picked.size} exercises)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF283593))
+                        Text("Heavy compound & isolation lifts", style = MaterialTheme.typography.labelSmall, color = Color(0xFF3949AB))
                     }
                 }
             }
@@ -670,6 +709,25 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                         Text("Add exercise", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
+            }
+        }
+
+        // ---- COOL-DOWN SECTION ----
+        if (cooldownExercises.isNotEmpty()) {
+            item(span = { GridItemSpan(2) }) {
+                Card(
+                    Modifier.fillMaxWidth(), shape = Sharp,
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA)),
+                    elevation = CardDefaults.cardElevation(3.dp),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text("🧊 Cool-Down (${cooldownExercises.size} exercises)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = Color(0xFF00695C))
+                        Text("Stretches to aid recovery", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00897B))
+                    }
+                }
+            }
+            items(cooldownExercises.size) { i ->
+                ExerciseGridCard(ex = cooldownExercises[i], onClick = { logTarget = cooldownExercises[i] }, done = cooldownExercises[i].name.lowercase().trim() in state.todayLoggedNames)
             }
         }
     }

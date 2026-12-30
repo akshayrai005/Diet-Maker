@@ -80,7 +80,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class WellnessUiState(
     val loading: Boolean = true,

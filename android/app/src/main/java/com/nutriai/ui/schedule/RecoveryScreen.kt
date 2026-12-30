@@ -34,7 +34,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(0.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class MuscleStatus(val group: String, val status: String, val hoursSince: Int, val readyIn: Int, val color: String)
 data class SleepInfo(val score: Int, val grade: String, val avgHours: Double, val consistency: Int, val debtHours: Double, val recommendation: String)

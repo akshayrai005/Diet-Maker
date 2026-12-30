@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nutriai.ui.theme.Spacing
 
-private val Sharp = RoundedCornerShape(12.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 private val MoveAccent: Color
     @Composable get() = MaterialTheme.colorScheme.primary
 

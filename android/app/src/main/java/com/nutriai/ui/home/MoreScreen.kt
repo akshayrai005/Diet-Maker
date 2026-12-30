@@ -57,7 +57,7 @@ import com.nutriai.ui.reports.ReportsScreen
 import com.nutriai.ui.body.BodyScreen
 import com.nutriai.ui.settings.SettingsScreen
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private data class ProfileItem(val key: String, val emoji: String, val label: String, val subtitle: String, val tint: Color = BrandGreen)
 private data class ProfileGroup(val title: String, val emoji: String, val items: List<ProfileItem>)
@@ -143,11 +143,12 @@ fun MoreScreen(
     initialPage: String? = null,
 ) {
     var selected by remember { mutableStateOf<String?>(initialPage) }
+    val profileScrollState = rememberScrollState()
 
     androidx.activity.compose.BackHandler(enabled = selected != null) { selected = null }
 
     when (selected) {
-        null -> ProfileMenu(modifier) { selected = it }
+        null -> ProfileMenu(modifier, profileScrollState) { selected = it }
         else -> Column(modifier.fillMaxSize()) {
             // Back header with gradient
             Box(
@@ -213,9 +214,9 @@ fun MoreScreen(
 }
 
 @Composable
-private fun ProfileMenu(modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
+private fun ProfileMenu(modifier: Modifier = Modifier, scrollState: androidx.compose.foundation.ScrollState = rememberScrollState(), onSelect: (String) -> Unit) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier.fillMaxSize().verticalScroll(scrollState),
     ) {
         // Profile header with gradient
         Box(

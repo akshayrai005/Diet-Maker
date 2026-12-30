@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class DisciplineState(val loading: Boolean = true, val data: DisciplineToday? = null)
 

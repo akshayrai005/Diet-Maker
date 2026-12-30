@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(0.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class ShareState(
     val loading: Boolean = true,

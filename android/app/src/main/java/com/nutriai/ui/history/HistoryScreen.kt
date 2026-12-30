@@ -62,7 +62,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class DayDetail(
     val date: String,

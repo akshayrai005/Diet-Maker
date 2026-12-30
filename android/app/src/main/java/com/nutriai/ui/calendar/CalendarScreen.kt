@@ -1,6 +1,7 @@
 package com.nutriai.ui.calendar
 
 import com.nutriai.ui.components.BorderedTable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -117,6 +118,8 @@ data class CalendarState(
     val applying: Boolean = false,
     val recipeLoading: Boolean = false,
     val recipe: com.nutriai.data.remote.dto.Recipe? = null,
+    val swapping: Boolean = false,
+    val swapMessage: String? = null,
     /** Yoga cool-down + breathing shown inline in the workout, like the exercises. */
     val yoga: com.nutriai.data.remote.dto.YogaFlow? = null,
     val meditation: com.nutriai.data.remote.dto.Meditation? = null,
@@ -211,12 +214,17 @@ class CalendarViewModel @Inject constructor(
 
     /** Swaps a single meal in the plan for a different dish at similar calories. */
     fun swapMeal(dayIndex: Int, slot: String) {
+        _state.value = _state.value.copy(swapping = true)
         viewModelScope.launch {
-            repository.swapMeal(dayIndex, slot).getOrNull()?.let { plan ->
-                _state.value = _state.value.copy(dietDays = plan.days)
+            val result = repository.swapMeal(dayIndex, slot)
+            result.getOrNull()?.let { plan ->
+                _state.value = _state.value.copy(dietDays = plan.days, swapping = false, swapMessage = "Meal swapped!")
+            } ?: run {
+                _state.value = _state.value.copy(swapping = false, swapMessage = "Swap failed — try again")
             }
         }
     }
+    fun clearSwapMessage() { _state.value = _state.value.copy(swapMessage = null) }
 
     /** Applies the coach's recommendation: rebuilds the plan (at the adjusted target). */
     fun applyAdaptation() {
@@ -315,6 +323,14 @@ fun CalendarScreen(
 
     var activeMed by remember { mutableStateOf<com.nutriai.data.remote.dto.Meditation?>(null) }
     var detailItem by remember { mutableStateOf<com.nutriai.data.remote.dto.MealItem?>(null) }
+
+    // Swap feedback
+    state.swapMessage?.let { msg ->
+        LaunchedEffect(msg) {
+            kotlinx.coroutines.delay(2000)
+            viewModel.clearSwapMessage()
+        }
+    }
 
     // System back closes an open session/library overlay instead of leaving the Plan tab.
     androidx.activity.compose.BackHandler(enabled = activeMed != null || showWellness) {
@@ -501,8 +517,8 @@ fun CalendarScreen(
                                     }
                                 }
                                 Text(
-                                    "🔀 Swap",
-                                    Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)).clickable { viewModel.swapMeal(dietDay.dayIndex, meal.slot) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    if (state.swapping) "⏳..." else "🔀 Swap",
+                                    Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)).clickable(enabled = !state.swapping) { viewModel.swapMeal(dietDay.dayIndex, meal.slot) }.padding(horizontal = 12.dp, vertical = 6.dp),
                                     style = MaterialTheme.typography.labelMedium, color = Color.White, fontWeight = FontWeight.Bold,
                                 )
                             }

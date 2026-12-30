@@ -100,7 +100,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import java.util.Calendar
 import javax.inject.Inject
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private fun autoSlotByTime(): String = com.nutriai.util.MealSlot.now()
 

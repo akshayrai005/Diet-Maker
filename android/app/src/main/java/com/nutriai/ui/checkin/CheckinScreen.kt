@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.round
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class CheckinState(
     val loading: Boolean = true,

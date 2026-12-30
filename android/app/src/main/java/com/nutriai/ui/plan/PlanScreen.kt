@@ -57,7 +57,7 @@ import com.nutriai.ui.theme.Spacing
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 @Composable
 fun PlanScreen(modifier: Modifier = Modifier, viewModel: PlanViewModel = hiltViewModel()) {

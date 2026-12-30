@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nutriai.ui.theme.Spacing
 
-private val Sharp = RoundedCornerShape(0.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 data class FormGuideEntry(
     val name: String,

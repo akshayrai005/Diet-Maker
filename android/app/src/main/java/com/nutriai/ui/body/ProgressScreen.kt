@@ -102,7 +102,7 @@ import javax.inject.Inject
 // copy - no "ideal" targets. Body-fat is hidden entirely for minors.
 // ---------------------------------------------------------------------------
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private const val DEFAULT_DISCLAIMER =
     "For your own tracking only - not a medical or fitness assessment, and never a measure of your worth."

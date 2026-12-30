@@ -54,7 +54,7 @@ import javax.inject.Inject
 // assets), parameterised by shoulder / waist / hip width + a muscle flag.
 // ---------------------------------------------------------------------------
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 /** Proportions as fractions of the drawing width; `muscular` adds a subtle V-taper shading. */
 data class Physique(

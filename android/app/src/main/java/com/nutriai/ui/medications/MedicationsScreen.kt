@@ -71,7 +71,7 @@ import javax.inject.Inject
 // server disclaimer is surfaced prominently. Mirrors the vitals/cycle features.
 // ---------------------------------------------------------------------------
 
-private val Sharp = RoundedCornerShape(8.dp)
+private val Sharp = RoundedCornerShape(14.dp)
 
 private const val DEFAULT_DISCLAIMER =
     "Kaizen doesn't check drug interactions - confirm anything you take with your pharmacist or doctor."
