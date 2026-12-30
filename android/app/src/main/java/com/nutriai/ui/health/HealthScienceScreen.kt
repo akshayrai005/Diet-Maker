@@ -165,7 +165,7 @@ private fun FoodScienceTable(foods: List<JsonObject>, columns: List<String>, key
             }
         }
     }
-    BorderedTable(headers = columns, rows = rows, headerColor = headerColor)
+    BorderedTable(headers = columns, rows = rows, weights = List(columns.size) { 1f })
 }
 
 @Composable

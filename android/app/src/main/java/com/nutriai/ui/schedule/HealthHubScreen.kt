@@ -362,7 +362,6 @@ private fun SickDayCard(sd: SickDayPlan) {
 }
 
 @Composable
-@Composable
 private fun MacroChip(emoji: String, value: String, label: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(

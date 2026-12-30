@@ -196,7 +196,7 @@ private fun MealPatternTable(meals: JsonArray, color: Color) {
         Column(Modifier.padding(Spacing.md)) {
             Text("🕐 Daily Meal Pattern", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = color)
             Spacer(Modifier.height(8.dp))
-            BorderedTable(headers = listOf("Time", "Meal", "Protein"), rows = rows, headerColor = color)
+            BorderedTable(headers = listOf("Time", "Meal", "Protein"), rows = rows, weights = listOf(1f, 2f, 1f))
         }
     }
 }
@@ -229,7 +229,7 @@ private fun InsightCard(insight: JsonObject) {
                         obj["protein"]?.jsonPrimitive?.content ?: "-",
                     )
                 }
-                BorderedTable(headers = listOf("Source", "Amount", "Protein"), rows = rows, headerColor = Color(0xFF1565C0))
+                BorderedTable(headers = listOf("Source", "Amount", "Protein"), rows = rows, weights = listOf(1.5f, 1f, 1f))
             }
         }
     }
