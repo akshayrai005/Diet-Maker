@@ -12,6 +12,15 @@ const server = app.listen(env.PORT, () => {
     'nutriai-api listening',
   );
 
+  // Self-ping cron — keeps Render free tier awake (every 10 minutes)
+  const renderUrl = process.env.RENDER_EXTERNAL_URL;
+  if (renderUrl) {
+    setInterval(() => {
+      fetch(`${renderUrl}/health`).catch(() => {});
+    }, 10 * 60_000);
+    logger.info('Self-ping cron started (every 10m)');
+  }
+
   // FCM push cron — runs every minute, sends reminders at scheduled times
   if (process.env.FCM_PROJECT_ID) {
     setInterval(() => {

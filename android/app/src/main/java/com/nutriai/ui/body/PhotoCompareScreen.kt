@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,6 +126,40 @@ fun PhotoCompareScreen(vm: PhotoCompareViewModel = hiltViewModel()) {
                         modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
                         contentScale = ContentScale.Crop,
                     )
+                }
+            }
+
+            // Slider overlay compare
+            var sliderMode by remember { mutableStateOf(false) }
+            var sliderPos by remember { mutableFloatStateOf(0.5f) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                FilterChip(selected = !sliderMode, onClick = { sliderMode = false }, label = { Text("Side by Side") })
+                Spacer(Modifier.width(8.dp))
+                FilterChip(selected = sliderMode, onClick = { sliderMode = true }, label = { Text("Slider") })
+            }
+            if (sliderMode) {
+                val screenW = LocalConfiguration.current.screenWidthDp.dp - Spacing.md * 2
+                Box(Modifier.fillMaxWidth().height(350.dp).clip(RoundedCornerShape(12.dp))) {
+                    AsyncImage(
+                        model = after.url ?: after.thumbnailUrl, contentDescription = "After",
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    )
+                    Box(
+                        Modifier.fillMaxHeight().fillMaxWidth(sliderPos).clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
+                    ) {
+                        AsyncImage(
+                            model = before.url ?: before.thumbnailUrl, contentDescription = "Before",
+                            modifier = Modifier.fillMaxSize().width(screenW), contentScale = ContentScale.Crop,
+                        )
+                    }
+                    Box(
+                        Modifier.fillMaxHeight().width(3.dp).offset(x = screenW * sliderPos).background(Color.White)
+                    )
+                }
+                Slider(value = sliderPos, onValueChange = { sliderPos = it }, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("◀ BEFORE", style = MaterialTheme.typography.labelSmall, color = Color(0xFFEF4444))
+                    Text("AFTER ▶", style = MaterialTheme.typography.labelSmall, color = Color(0xFF10B981))
                 }
             }
 
