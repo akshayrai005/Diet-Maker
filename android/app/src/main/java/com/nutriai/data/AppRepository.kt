@@ -821,4 +821,23 @@ class AppRepository @Inject constructor(
         )
         autoSaveFood(food.name, com.nutriai.data.remote.dto.FoodLogPer100g(food.per100g.kcal, food.per100g.proteinG, food.per100g.carbG, food.per100g.fatG, food.per100g.fiberG, food.per100g.sugarG, food.per100g.sodiumMg), null)
     }
+
+    // ── Health Science ──
+    suspend fun foodCheck(foodName: String): Result<kotlinx.serialization.json.JsonObject> = runCatching {
+        api.foodCheck(kotlinx.serialization.json.buildJsonObject { put("food", kotlinx.serialization.json.JsonPrimitive(foodName)) })
+    }
+
+    suspend fun healthConditions(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.healthConditions() }
+
+    suspend fun healthCondition(id: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.healthCondition(id) }
+
+    suspend fun healthEnhancements(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.healthEnhancements() }
+
+    suspend fun steamedFoods(): Result<List<kotlinx.serialization.json.JsonObject>> = runCatching { api.steamedFoods() }
+
+    suspend fun millets(): Result<List<kotlinx.serialization.json.JsonObject>> = runCatching { api.millets() }
+
+    suspend fun proteinSources(): Result<List<kotlinx.serialization.json.JsonObject>> = runCatching { api.proteinSources() }
+
+    suspend fun eliteDiets(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.eliteDiets() }
 }

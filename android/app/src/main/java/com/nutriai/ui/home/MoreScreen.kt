@@ -85,6 +85,8 @@ private val GROUPS = listOf(
             ProfileItem("grocery", "🛒", "Grocery", "Shopping list from your plan", NutritionColor),
             ProfileItem("office", "🏢", "Office", "Work-day eating & routine", RecoveryColor),
             ProfileItem("healthhub", "🏥", "Health Hub", "Comeback • Sick Day • Female Plan", KaizenLavender),
+            ProfileItem("healthscience", "🧬", "Health Science Lab", "Biology-backed food science — steamed, millets, protein", RecoveryColor),
+            ProfileItem("elitediet", "🏆", "Elite Athlete Diets", "Virat Kohli vs Bodybuilder — meal patterns", MovementColor),
             ProfileItem("weeklyreview", "📊", "Weekly Review", "Score, highlights & next week plan", BrandGreen),
         ),
     ),
@@ -172,6 +174,8 @@ fun MoreScreen(
                 "dayplan" -> com.nutriai.ui.schedule.DayPlanScreen(Modifier.fillMaxSize())
                 "foodcheck" -> com.nutriai.ui.schedule.FoodCheckerScreen(Modifier.fillMaxSize())
                 "healthhub" -> com.nutriai.ui.schedule.HealthHubScreen()
+                "healthscience" -> com.nutriai.ui.health.HealthScienceScreen(Modifier.fillMaxSize())
+                "elitediet" -> com.nutriai.ui.health.EliteDietScreen(Modifier.fillMaxSize())
                 "plan" -> com.nutriai.ui.plan.PlanScreen(Modifier.fillMaxSize())
                 "grocery" -> com.nutriai.ui.grocery.GroceryScreen(Modifier.fillMaxSize())
                 "office" -> com.nutriai.ui.lifestyle.LifestyleScreen(Modifier.fillMaxSize())

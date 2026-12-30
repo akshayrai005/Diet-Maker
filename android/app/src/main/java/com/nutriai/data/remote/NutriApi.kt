@@ -468,6 +468,31 @@ interface NutriApi {
     @POST("safety/red-flags")
     suspend fun redFlags(@Body body: com.nutriai.data.remote.dto.RedFlagRequest): com.nutriai.data.remote.dto.RedFlagResponse
 
+    // ---- Health Science ----
+    @GET("coach/health-science")
+    suspend fun healthConditions(): JsonObject
+
+    @GET("coach/health-science/{conditionId}")
+    suspend fun healthCondition(@Path("conditionId") conditionId: String): JsonObject
+
+    @POST("coach/food-check")
+    suspend fun foodCheck(@Body body: JsonObject): JsonObject
+
+    @GET("coach/health-enhancements")
+    suspend fun healthEnhancements(): JsonObject
+
+    @GET("coach/steamed-foods")
+    suspend fun steamedFoods(): List<JsonObject>
+
+    @GET("coach/millets")
+    suspend fun millets(): List<JsonObject>
+
+    @GET("coach/protein-sources")
+    suspend fun proteinSources(): List<JsonObject>
+
+    @GET("coach/elite-diets")
+    suspend fun eliteDiets(): JsonObject
+
     // ---- Account ----
     @GET("auth/me")
     suspend fun me(): com.nutriai.data.remote.dto.MeResponse
