@@ -63,11 +63,17 @@ fun WaterTrackerScreen(viewModel: WaterTrackerViewModel = hiltViewModel()) {
     var targetMl by remember { mutableIntStateOf(3000) }
     val logs = remember { mutableStateListOf<Pair<String, Int>>() }
     var loading by remember { mutableStateOf(false) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var successMsg by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.repository.latestCalc().getOrNull()?.let {
             targetMl = it.snapshot?.waterMl?.toInt() ?: 3000
         }
+    }
+
+    LaunchedEffect(successMsg) {
+        if (successMsg != null) { kotlinx.coroutines.delay(2000); successMsg = null }
     }
 
     val progress by animateFloatAsState(
@@ -83,6 +89,20 @@ fun WaterTrackerScreen(viewModel: WaterTrackerViewModel = hiltViewModel()) {
         item {
             Text("💧 Water Tracker", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
+            if (errorMsg != null) {
+                androidx.compose.material3.Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("⚠️ $errorMsg", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall) }
+                Spacer(Modifier.height(4.dp))
+            }
+            if (successMsg != null) {
+                androidx.compose.material3.Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("✅ $successMsg", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall) }
+                Spacer(Modifier.height(4.dp))
+            }
         }
 
         // Ring
@@ -114,11 +134,18 @@ fun WaterTrackerScreen(viewModel: WaterTrackerViewModel = hiltViewModel()) {
                 listOf(150 to "🥛 Glass", 250 to "🫗 Cup", 500 to "🍶 Bottle", 750 to "🧴 Large").forEach { (ml, label) ->
                     FilledTonalButton(
                         onClick = {
-                            loading = true
+                            loading = true; errorMsg = null
                             scope.launch {
-                                viewModel.repository.logWater(ml)
-                                totalMl += ml
-                                logs.add(0, LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a")) to ml)
+                                val r = viewModel.repository.logWater(ml)
+                                if (r.isSuccess) {
+                                    totalMl += ml
+                                    logs.add(0, LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a")) to ml)
+                                    successMsg = "+${ml}ml logged"
+                                } else {
+                                    errorMsg = "Failed to log — will sync when online"
+                                    totalMl += ml
+                                    logs.add(0, LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a")) to ml)
+                                }
                                 loading = false
                             }
                         },
