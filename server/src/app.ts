@@ -32,6 +32,7 @@ import { medicationsRouter } from './modules/medications/medications.routes';
 import { safetyRouter } from './modules/safety/safety.routes';
 import { bodyRouter } from './modules/body/body.routes';
 import { fcmRouter } from './modules/notifications/fcm.routes';
+import { socialRouter } from './modules/social/social.routes';
 
 /**
  * Builds the Express app. Kept free of `listen()` so tests can import it directly
@@ -102,6 +103,7 @@ export function createApp(): Express {
   api.use('/', safetyRouter);
   api.use('/', bodyRouter);
   api.use('/', fcmRouter);
+  api.use('/', socialRouter);
   app.use('/api/v1', api);
 
   app.use(notFound);

@@ -76,7 +76,62 @@ model User {
   gymFavorites     GymFavorite[]
   fcmTokens        FcmToken[]
 
+  // Social
+  friendsSent     Friendship[] @relation("friendsSent")
+  friendsReceived Friendship[] @relation("friendsReceived")
+  challengeParticipants ChallengeParticipant[]
+
   @@map("users")
+}
+
+// ---- Social ----
+
+model Friendship {
+  id        String   @id @default(uuid())
+  senderId  String
+  receiverId String
+  status    String   @default("pending") // pending | accepted | blocked
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sender   User @relation("friendsSent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("friendsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@map("friendships")
+}
+
+model Challenge {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  type        String   // steps | workouts | protein | water | streak
+  targetValue Float
+  unit        String   // steps | sessions | grams | ml | days
+  startDate   DateTime
+  endDate     DateTime
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  participants ChallengeParticipant[]
+
+  @@map("challenges")
+}
+
+model ChallengeParticipant {
+  id           String   @id @default(uuid())
+  challengeId  String
+  userId       String
+  currentValue Float    @default(0)
+  rank         Int?
+  joinedAt     DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@map("challenge_participants")
 }
 
 model FcmToken {

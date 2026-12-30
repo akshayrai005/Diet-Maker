@@ -111,6 +111,7 @@ private val GROUPS = listOf(
             ProfileItem("mind", "🧠", "Mind", "Mindfulness & wellness", RecoveryColor),
             ProfileItem("discipline", "🎯", "Discipline", "Habit tracking", NutritionColor),
             ProfileItem("badges", "🏅", "Badges", "Achievements", com.nutriai.ui.theme.AppPalette.stop(0)),
+            ProfileItem("social", "👥", "Social", "Friends, challenges & leaderboard", HydrationColor),
         ),
     ),
     ProfileGroup(
@@ -195,6 +196,7 @@ fun MoreScreen(
                 "shareprogress" -> com.nutriai.ui.schedule.ShareProgressScreen()
                 "watertracker" -> com.nutriai.ui.schedule.WaterTrackerScreen()
                 "exercisesettings" -> com.nutriai.ui.schedule.ExerciseSettingsScreen()
+                "social" -> com.nutriai.ui.social.SocialScreen()
                 "settings" -> SettingsScreen(
                     onEditProfile = onEditProfile,
                     onLoggedOut = onLoggedOut,

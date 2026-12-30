@@ -739,6 +739,19 @@ class AppRepository @Inject constructor(
         return if (cached != null) Result.success(cached) else r
     }
 
+    // ---- Social ----
+    suspend fun socialSearch(q: String): Result<Map<String, Any?>> = runCatching { api.socialSearch(q) }
+    suspend fun sendFriendRequest(receiverId: String): Result<Map<String, Any?>> = runCatching { api.sendFriendRequest(mapOf("receiverId" to receiverId)) }
+    suspend fun respondFriendRequest(id: String, status: String): Result<Map<String, Any?>> = runCatching { api.respondFriendRequest(id, mapOf("status" to status)) }
+    suspend fun friends(): Result<Map<String, Any?>> = runCatching { api.friends() }
+    suspend fun friendRequests(): Result<Map<String, Any?>> = runCatching { api.friendRequests() }
+    suspend fun removeFriend(id: String): Result<Map<String, Any?>> = runCatching { api.removeFriend(id) }
+    suspend fun createChallenge(body: Map<String, Any?>): Result<Map<String, Any?>> = runCatching { api.createChallenge(body) }
+    suspend fun challenges(): Result<Map<String, Any?>> = runCatching { api.challenges() }
+    suspend fun updateChallengeProgress(id: String, value: Double): Result<Map<String, Any?>> = runCatching { api.updateChallengeProgress(id, mapOf("value" to value)) }
+    suspend fun leaderboard(): Result<Map<String, Any?>> = runCatching { api.leaderboard() }
+    suspend fun partnerWorkout(partnerId: String): Result<Map<String, Any?>> = runCatching { api.partnerWorkout(partnerId) }
+
     suspend fun deleteAccount(): Result<Unit> = runCatching { api.deleteAccount() }
 
     suspend fun me(): Result<com.nutriai.data.remote.dto.PublicUser> = runCatching { api.me().user }

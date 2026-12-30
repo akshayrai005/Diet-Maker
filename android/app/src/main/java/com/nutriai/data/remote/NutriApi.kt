@@ -166,6 +166,40 @@ interface NutriApi {
     @POST("fcm/test")
     suspend fun testFcmPush(): Map<String, @JvmSuppressWildcards Any?>
 
+    // ---- Social ----
+    @GET("social/search")
+    suspend fun socialSearch(@Query("q") q: String): Map<String, @JvmSuppressWildcards Any?>
+
+    @POST("social/friend-request")
+    suspend fun sendFriendRequest(@Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+
+    @PUT("social/friend-request/{id}")
+    suspend fun respondFriendRequest(@Path("id") id: String, @Body body: Map<String, String>): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("social/friends")
+    suspend fun friends(): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("social/requests")
+    suspend fun friendRequests(): Map<String, @JvmSuppressWildcards Any?>
+
+    @retrofit2.http.DELETE("social/friend/{id}")
+    suspend fun removeFriend(@Path("id") id: String): Map<String, @JvmSuppressWildcards Any?>
+
+    @POST("social/challenge")
+    suspend fun createChallenge(@Body body: Map<String, @JvmSuppressWildcards Any?>): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("social/challenges")
+    suspend fun challenges(): Map<String, @JvmSuppressWildcards Any?>
+
+    @PUT("social/challenge/{id}/progress")
+    suspend fun updateChallengeProgress(@Path("id") id: String, @Body body: Map<String, Double>): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("social/leaderboard")
+    suspend fun leaderboard(): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("social/partner-workout/{partnerId}")
+    suspend fun partnerWorkout(@Path("partnerId") partnerId: String): Map<String, @JvmSuppressWildcards Any?>
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 
