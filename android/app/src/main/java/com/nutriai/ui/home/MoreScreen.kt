@@ -83,6 +83,21 @@ private val GROUPS = listOf(
             ProfileItem("grocery", "🛒", "Grocery", "Shopping list from your plan", NutritionColor),
             ProfileItem("office", "🏢", "Office", "Work-day eating & routine", RecoveryColor),
             ProfileItem("healthhub", "🏥", "Health Hub", "Comeback • Sick Day • Female Plan", KaizenLavender),
+            ProfileItem("weeklyreview", "📊", "Weekly Review", "Score, highlights & next week plan", BrandGreen),
+        ),
+    ),
+    ProfileGroup(
+        "Workout Tools", "🏋️",
+        listOf(
+            ProfileItem("resttimer", "⏱️", "Rest Timer", "Countdown between sets", MovementColor),
+            ProfileItem("onerm", "🏋️", "1RM Calculator", "Estimate your one-rep max", KaizenCoral),
+            ProfileItem("exercisehistory", "📈", "Exercise History", "Track progression per exercise", NutritionColor),
+        ),
+    ),
+    ProfileGroup(
+        "Body", "💪",
+        listOf(
+            ProfileItem("photocompare", "📸", "Before / After", "Side-by-side progress photos", KaizenLavender),
         ),
     ),
     ProfileGroup(
@@ -165,6 +180,11 @@ fun MoreScreen(
                 "reports" -> ReportsScreen(Modifier.fillMaxSize())
                 "badges" -> BadgesScreen(Modifier.fillMaxSize())
                 "family" -> FamilyScreen(Modifier.fillMaxSize())
+                "weeklyreview" -> com.nutriai.ui.schedule.WeeklyInsightsScreen()
+                "resttimer" -> com.nutriai.ui.move.RestTimerScreen()
+                "onerm" -> com.nutriai.ui.move.OneRMScreen()
+                "exercisehistory" -> com.nutriai.ui.move.ExerciseHistoryScreen()
+                "photocompare" -> com.nutriai.ui.body.PhotoCompareScreen()
                 "settings" -> SettingsScreen(
                     onEditProfile = onEditProfile,
                     onLoggedOut = onLoggedOut,

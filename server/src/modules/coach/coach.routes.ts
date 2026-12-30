@@ -13,6 +13,9 @@ import { generateComebackPlan } from './comebackProtocol';
 import { generateSickDayPlan, type SymptomLocation } from './sickDayMode';
 import { enrichExercise } from './advancedTechniques';
 import { generateFemaleWorkout, generateFemaleDiet, type FemaleProfile } from './femaleProtocol';
+import { generateWeeklyReview, type DayLog, type WeeklyTarget } from './weeklyReview';
+import { checkDeloadNeeded } from './deloadScheduler';
+import { checkDeloadNeeded } from './deloadScheduler';
 
 export const coachRouter = Router();
 
@@ -219,5 +222,139 @@ coachRouter.get(
     const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { firstName: true } });
 
     res.json({ workout, diet, firstName: user?.firstName ?? 'dear' });
+  }),
+);
+
+// ---- Weekly Review ----
+coachRouter.get(
+  '/coach/weekly-review',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const userId = req.user!.id;
+    const offset = tzOffsetMin(req);
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000);
+
+    const profile = await prisma.profile.findUnique({ where: { userId } });
+    if (!profile || !profile.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<SensitiveData>(profile.sensitiveEnc);
+
+    const [foodLogs, exerciseLogs, checkIns, calcSnap] = await Promise.all([
+      prisma.foodLog.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: weekAgo } } }),
+      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: weekAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.calcResultSnapshot.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' } }),
+    ]);
+
+    const calc = (calcSnap?.result ?? {}) as { dailyKcal?: number; proteinG?: number; waterMl?: number };
+
+    // Group food logs by date
+    const dayMap = new Map<string, DayLog>();
+    for (let d = 0; d < 7; d++) {
+      const date = new Date(weekAgo.getTime() + d * 86400000).toISOString().slice(0, 10);
+      dayMap.set(date, { date, kcalEaten: 0, proteinG: 0, workoutDone: false, workoutMinutes: 0, waterMl: 0, sleepHours: 7, steps: 0, moodScore: 3, soreness: 2 });
+    }
+    for (const log of foodLogs) {
+      const date = log.createdAt.toISOString().slice(0, 10);
+      const day = dayMap.get(date);
+      if (day) {
+        const e = log.entry as any;
+        day.kcalEaten += e?.kcal ?? 0;
+        day.proteinG += e?.proteinG ?? 0;
+      }
+    }
+    for (const log of exerciseLogs) {
+      const date = log.createdAt.toISOString().slice(0, 10);
+      const day = dayMap.get(date);
+      if (day) { day.workoutDone = true; day.workoutMinutes += 45; }
+    }
+    for (const ci of checkIns) {
+      const date = ci.createdAt.toISOString().slice(0, 10);
+      const day = dayMap.get(date);
+      const d = ci.data as any;
+      if (day && d) {
+        day.sleepHours = d.sleepHours ?? day.sleepHours;
+        day.moodScore = d.energyLevel ?? day.moodScore;
+        day.soreness = d.soreness ?? day.soreness;
+      }
+    }
+
+    const days = Array.from(dayMap.values());
+    const target: WeeklyTarget = {
+      dailyKcal: calc.dailyKcal ?? 2000,
+      proteinG: calc.proteinG ?? 120,
+      waterMl: calc.waterMl ?? 2500,
+      workoutsPerWeek: 5,
+      sleepHoursTarget: 8,
+      stepsTarget: 8000,
+    };
+
+    const review = generateWeeklyReview(days, target);
+    res.json(review);
+  }),
+);
+
+// ---- Deload Check ----
+coachRouter.get(
+  '/coach/deload-check',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const userId = req.user!.id;
+    const sixWeeksAgo = new Date(Date.now() - 42 * 86400000);
+
+    const [exerciseLogs, checkIns] = await Promise.all([
+      prisma.exerciseLog.findMany({ where: { userId, createdAt: { gte: sixWeeksAgo } }, orderBy: { createdAt: 'asc' } }),
+      prisma.weeklyCheckIn.findMany({ where: { userId, createdAt: { gte: sixWeeksAgo } }, orderBy: { createdAt: 'asc' } }),
+    ]);
+
+    const result = checkDeloadNeeded(
+      userId,
+      exerciseLogs.map(l => ({ date: l.createdAt.toISOString().slice(0, 10), entry: l.entry as any })),
+      checkIns.map(c => ({ date: c.createdAt.toISOString().slice(0, 10), data: c.data as any })),
+    );
+    res.json(result);
+  }),
+);
+
+// ---- Exercise History ----
+coachRouter.get(
+  '/coach/exercise-history/names',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const logs = await prisma.exerciseLog.findMany({
+      where: { userId: req.user!.id },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    });
+    const names = new Set<string>();
+    for (const log of logs) {
+      const e = log.entry as any;
+      if (e?.exerciseName) names.add(e.exerciseName);
+    }
+    res.json({ exerciseNames: Array.from(names).sort() });
+  }),
+);
+
+coachRouter.get(
+  '/coach/exercise-history/:name',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const name = decodeURIComponent(req.params.name);
+    const logs = await prisma.exerciseLog.findMany({
+      where: { userId: req.user!.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    const entries = logs
+      .filter(l => (l.entry as any)?.exerciseName === name)
+      .map(l => {
+        const e = l.entry as any;
+        return {
+          date: l.createdAt.toISOString().slice(0, 10),
+          sets: e.sets ?? 1,
+          reps: e.reps ?? 0,
+          weightKg: e.weightKg ?? 0,
+        };
+      });
+    res.json(entries);
   }),
 );

@@ -142,6 +142,18 @@ interface NutriApi {
     @GET("coach/female-plan")
     suspend fun femalePlan(@retrofit2.http.Query("cycleDay") cycleDay: Int? = null, @retrofit2.http.Query("equipment") equipment: String? = null): com.nutriai.data.remote.dto.FemalePlanResponse
 
+    @GET("coach/weekly-review")
+    suspend fun weeklyReview(): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("coach/deload-check")
+    suspend fun deloadCheck(): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("coach/exercise-history/names")
+    suspend fun exerciseHistoryNames(): Map<String, @JvmSuppressWildcards Any?>
+
+    @GET("coach/exercise-history/{name}")
+    suspend fun exerciseHistoryForName(@retrofit2.http.Path("name") name: String): List<Map<String, @JvmSuppressWildcards Any?>>
+
     @GET("reminders/prefs")
     suspend fun reminderPrefs(): com.nutriai.data.remote.dto.ReminderPrefsEnvelope
 

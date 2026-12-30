@@ -266,6 +266,18 @@ class AppRepository @Inject constructor(
     suspend fun femalePlan(cycleDay: Int? = null, equipment: String? = null): Result<com.nutriai.data.remote.dto.FemalePlanResponse> =
         runCatching { api.femalePlan(cycleDay, equipment) }
 
+    suspend fun weeklyReview(): Result<Map<String, Any?>> =
+        runCatching { api.weeklyReview() }
+
+    suspend fun deloadCheck(): Result<Map<String, Any?>> =
+        runCatching { api.deloadCheck() }
+
+    suspend fun exerciseLogHistory(): Result<Map<String, Any?>> =
+        runCatching { api.exerciseHistoryNames() }
+
+    suspend fun exerciseLogForName(name: String): Result<List<Map<String, Any?>>> =
+        runCatching { api.exerciseHistoryForName(name) }
+
     /**
      * Trigger the (cold-starting) backend and poll until it answers OK, so the splash can hold
      * until the server is actually up. Bounded (~18s) so it never blocks forever.
