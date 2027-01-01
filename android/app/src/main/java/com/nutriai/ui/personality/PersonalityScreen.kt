@@ -30,6 +30,7 @@ fun PersonalityScreen(modifier: Modifier = Modifier) {
     ) {
         ScreenHeader("Growth", "One small task a day to change how you talk, stand and show up")
         PersonalityTaskCard()
+        StoryCard()
 
         Text("What the daily tasks cover", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
         listOf(

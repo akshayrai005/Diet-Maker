@@ -34,6 +34,7 @@ import { bodyRouter } from './modules/body/body.routes';
 import { fcmRouter } from './modules/notifications/fcm.routes';
 import { socialRouter } from './modules/social/social.routes';
 import { growthRouter } from './modules/growth/growth.routes';
+import { audiobookRouter } from './modules/audiobook/audiobook.routes';
 
 /**
  * Builds the Express app. Kept free of `listen()` so tests can import it directly
@@ -106,6 +107,7 @@ export function createApp(): Express {
   api.use('/', fcmRouter);
   api.use('/', socialRouter);
   api.use('/', growthRouter);
+  api.use('/', audiobookRouter);
   app.use('/api/v1', api);
 
   app.use(notFound);

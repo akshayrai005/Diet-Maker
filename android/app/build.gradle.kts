@@ -118,6 +118,7 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
+    implementation(libs.pdfbox.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
