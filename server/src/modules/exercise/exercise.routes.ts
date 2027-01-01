@@ -9,7 +9,8 @@ import type { SensitiveData } from '../profile/profile.schemas';
 import { generateWeeklyWorkout, generateStagedMovementPlan, parseDayFocusOverride } from './workoutGenerator';
 import { determineMovementStage } from './mobilityStaging';
 import { localSunday, localToday, tzOffsetMin } from '../../lib/tz';
-import type { BodyGoal, ExerciseLocation, FitnessLevel } from './exercise.types';
+import type { BodyGoal, ExerciseLocation, FitnessLevel, WeeklyWorkout } from './exercise.types';
+import { applyFemaleProtocol } from './femaleWeek';
 import { exerciseLogSchema } from './exerciseLog.schemas';
 import * as logSvc from './exerciseLog.service';
 import { adaptWorkoutToCycle } from './cycleAdapt';
@@ -97,6 +98,18 @@ exerciseRouter.get(
           gymFavoriteNames: gymFavorites.map((f) => f.exerciseName),
           dayFocusOverride: parseDayFocusOverride((s as { bodyPartDayFocus?: Record<string, string> }).bodyPartDayFocus),
         });
+
+    // Female + home: the no-equipment female protocol replaces the generic week (same dates/labels/rest days).
+    if (s.sex === 'female' && location !== 'gym' && staging.stage === 'full') {
+      plan = applyFemaleProtocol(plan as WeeklyWorkout, {
+        bodyWeightKg: s.currentWeightKg ?? 60,
+        heightCm: profile.heightCm ?? 160,
+        age: ageFromDob(s.dob),
+        goal: goal === 'muscular' ? 'strength' : goal === 'fatloss' ? 'fatloss' : 'toning',
+        fitnessLevel: currentLevel,
+        equipment: 'none',
+      });
+    }
 
     // Period-aware: for female profiles, ease period days to gentle recovery.
     if (s.sex === 'female') {

@@ -262,7 +262,7 @@ coachRouter.get(
       age: ageFromDob(s.dob),
       goal: (s.bodyGoal === 'muscular' ? 'strength' : s.bodyGoal === 'fatloss' ? 'fatloss' : 'toning') as any,
       fitnessLevel: (s.fitnessLevel ?? 'beginner') as any,
-      equipment: s.exerciseLocation === 'gym' ? 'bands_dumbbells' : (req.query.equipment as any) ?? 'bands',
+      equipment: s.exerciseLocation === 'gym' ? 'bands_dumbbells' : (req.query.equipment as any) ?? 'none',
       cycleDay: req.query.cycleDay ? parseInt(req.query.cycleDay as string) : undefined,
     };
 

@@ -786,7 +786,87 @@ export function generateWeeklyWorkout(
   // Aesthetic priority: add volume to chosen muscle groups within the level's set cap.
   const prioritised = applyMusclePriority(scaled, options.priorityMuscles, LEVEL_MAX_SETS[level]);
   // Exercise depth: warm-up + core/abs + cool-down + a cardio element + per-exercise substitutions.
-  return enrichDays(prioritised, { level, intensity, medicalCaution: options.medicalCaution, split: options.split, priority: options.priorityMuscles });
+  const enriched = enrichDays(prioritised, { level, intensity, medicalCaution: options.medicalCaution, split: options.split, priority: options.priorityMuscles });
+  // Home (or no-equipment) means no gym equipment: swap treadmill / bike / cable / machine / barbell /
+  // dumbbell / kettlebell / band moves for bodyweight ones. Gym keeps everything.
+  return location === 'gym' ? enriched : makeHomeSafe(enriched);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Home = no gym equipment. Applied to the finished week so it covers every program, split and the
+// default cardio finisher in one place. Household items (backpack, towel, a chair) are still fine.
+// ---------------------------------------------------------------------------------------------
+const GYM_GEAR =
+  /treadmill|stationary bike|air bike|cross trainer|rowing machine|\bcables?\b|lat pulldown|pushdown|t-bar|barbell|dumbbell|kettlebell|pallof|\bband\b|battle rope|smith|leg press|hack squat|\bmachine\b|pec-deck/i;
+
+type HomeGroup = 'back' | 'chest' | 'biceps' | 'triceps' | 'shoulders' | 'core' | 'legs' | 'cardioSteady' | 'cardioHiit';
+const HOME_POOL: Record<HomeGroup, Array<{ name: string; reps: string }>> = {
+  back: [{ name: 'Backpack rows', reps: '12' }, { name: 'Superman hold', reps: '30s' }, { name: 'Reverse snow angels', reps: '12' }, { name: 'Prone Y raise', reps: '12' }],
+  chest: [{ name: 'Push-ups', reps: '12' }, { name: 'Decline push-ups (feet on a chair)', reps: '10' }, { name: 'Wide push-ups', reps: '12' }, { name: 'Diamond push-ups', reps: '10' }],
+  biceps: [{ name: 'Backpack curls', reps: '12' }, { name: 'Towel curls', reps: '12' }, { name: 'Hammer curls (backpack)', reps: '12' }],
+  triceps: [{ name: 'Bench dips (feet up)', reps: '12' }, { name: 'Close-grip push-ups', reps: '10' }, { name: 'Diamond push-ups', reps: '10' }],
+  shoulders: [{ name: 'Pike push-ups', reps: '10' }, { name: 'Reverse fly (backpack)', reps: '12' }, { name: 'Arm circles', reps: '30s each way' }],
+  core: [{ name: 'Dead bug', reps: '12 each side' }, { name: 'Reverse crunch', reps: '15' }, { name: 'Side plank', reps: '30s each side' }, { name: 'Bicycle crunch', reps: '20' }, { name: 'Plank', reps: '45s' }],
+  legs: [{ name: 'Squat jumps', reps: '15' }, { name: 'Split squats', reps: '12 each leg' }, { name: 'Bodyweight squats', reps: '20' }, { name: 'Glute bridge', reps: '15' }],
+  cardioSteady: [{ name: 'Brisk walk or march on the spot', reps: '' }],
+  cardioHiit: [{ name: 'High knees', reps: '30s' }, { name: 'Skater jumps', reps: '20' }, { name: 'Jumping jacks', reps: '30s' }, { name: 'Mountain climbers', reps: '30s' }],
+};
+
+function homeGroupFor(it: ExerciseItem): HomeGroup {
+  const n = it.name.toLowerCase();
+  if (/treadmill|stationary bike|cross trainer|rowing machine/.test(n)) return /min/.test(it.reps) && !/\//.test(it.reps) ? 'cardioSteady' : 'cardioHiit';
+  if (/air bike|battle rope|sprint/.test(n)) return 'cardioHiit';
+  if (/\brows?\b|pulldown|pull-down|\blat\b/.test(n)) return 'back';
+  if (/curl/.test(n)) return 'biceps';
+  if (/pushdown|tricep|skull|\bdips?\b/.test(n)) return 'triceps';
+  if (/shoulder|lateral|rear delt|y raise|rotation|reverse fly|face pull|shrug/.test(n)) return 'shoulders';
+  if (/crunch|pallof|woodchop|twist|\bab\b|core/.test(n)) return 'core';
+  if (/kettlebell|squat|lunge|\bleg\b|deadlift|hip|glute|calf/.test(n)) return 'legs';
+  if (/press|fly|chest|bench|push/.test(n)) return 'chest';
+  switch ((it.muscleGroup ?? '').toLowerCase()) {
+    case 'back': return 'back';
+    case 'biceps': return 'biceps';
+    case 'triceps': return 'triceps';
+    case 'shoulders': return 'shoulders';
+    case 'legs': case 'glutes': return 'legs';
+    case 'chest': return 'chest';
+    default: return 'core';
+  }
+}
+
+export function makeHomeSafe(week: WeeklyWorkout): WeeklyWorkout {
+  const days = week.days.map((day): WorkoutDay => {
+    const sections = [day.warmup, day.exercises, day.core, day.cooldown, day.cardio ? [day.cardio] : undefined];
+    const used = new Set<string>();
+    for (const sec of sections) for (const e of sec ?? []) if (!GYM_GEAR.test(e.name)) used.add(e.name.toLowerCase());
+    const swap = (it: ExerciseItem): ExerciseItem => {
+      if (!GYM_GEAR.test(it.name)) return it;
+      const group = homeGroupFor(it);
+      const pool = HOME_POOL[group];
+      const pick = pool.find((p) => !used.has(p.name.toLowerCase())) ?? pool[0]!;
+      used.add(pick.name.toLowerCase());
+      const a = annotate(pick.name);
+      const out: ExerciseItem = {
+        name: pick.name,
+        sets: it.sets,
+        reps: pick.reps || it.reps,
+        type: it.type,
+        equipment: 'bodyweight',
+      };
+      if (a.cue) out.cue = a.cue;
+      const mg = a.muscleGroup ?? it.muscleGroup;
+      if (mg) out.muscleGroup = mg;
+      if (a.info) out.info = a.info;
+      return out;
+    };
+    const out: WorkoutDay = { ...day, exercises: day.exercises.map(swap) };
+    if (day.warmup) out.warmup = day.warmup.map(swap);
+    if (day.core) out.core = day.core.map(swap);
+    if (day.cooldown) out.cooldown = day.cooldown.map(swap);
+    if (day.cardio) out.cardio = swap(day.cardio);
+    return out;
+  });
+  return { ...week, days };
 }
 
 // ---------------------------------------------------------------------------------------------
