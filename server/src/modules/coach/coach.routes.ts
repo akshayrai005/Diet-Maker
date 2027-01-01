@@ -68,22 +68,66 @@ coachRouter.get(
     const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { firstName: true } });
     const offset = tzOffsetMin(req);
 
-    const [dietPlan, calcSnap] = await Promise.all([
+    const { computeAndSaveForUser } = await import('../nutrition/calc.service');
+    const [dietPlan, freshCalc] = await Promise.all([
       prisma.dietPlan.findFirst({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' } }),
-      prisma.calcResultSnapshot.findFirst({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' } }),
+      computeAndSaveForUser(req.user!.id),
     ]);
 
-    const calc = (calcSnap?.result ?? {}) as {
-      dailyKcal?: number; tdee?: number; bmr?: number;
-      proteinG?: number; fatG?: number; carbG?: number; fiberG?: number; waterMl?: number;
-      bodyFatEstimate?: number; safeWeeklyDeltaKg?: number;
+    const calc = freshCalc as {
+      dailyKcal: number; tdee: number; bmr: number;
+      proteinG: number; fatG: number; carbG: number; fiberG: number; waterMl: number;
+      bodyFatEstimate: number; safeWeeklyDeltaKg: number;
     };
     const waterMl = calc.waterMl ?? 2500;
 
-    // Get today's meals from the latest diet plan
+    // Get today's meals from the latest diet plan, or generate smart defaults
     const planDays = dietPlan?.days as Array<{ dayIndex: number; meals: any[] }> | null;
     const todayDow = localToday(offset).getUTCDay();
-    const todayMeals = planDays?.find(d => d.dayIndex === todayDow)?.meals ?? [];
+    let todayMeals = planDays?.find(d => d.dayIndex === todayDow)?.meals ?? [];
+
+    // Fallback: generate personalized meals from profile when no diet plan exists
+    if (todayMeals.length === 0) {
+      const isNonveg = profile.dietType === 'nonveg';
+      const targetProtein = calc.proteinG || 130;
+      const targetKcal = calc.dailyKcal || 2100;
+      const perMeal = Math.round(targetKcal / 6);
+      const perMealProtein = Math.round(targetProtein / 6);
+      todayMeals = [
+        { slot: 'wakeup', kcal: 50, proteinG: 5, items: [
+          { name: 'Warm water with lemon', grams: 300 },
+          { name: 'Soaked almonds (6-8)', grams: 15 },
+        ]},
+        { slot: 'breakfast', kcal: Math.round(perMeal * 1.2), proteinG: Math.round(perMealProtein * 1.5), items: [
+          { name: isNonveg ? 'Boiled eggs (3-4)' : 'Paneer bhurji (low oil)', grams: isNonveg ? 200 : 150 },
+          { name: 'Oats with flaxseed + chia', grams: 80 },
+          { name: 'Whey protein (1 scoop)', grams: 30 },
+        ]},
+        { slot: 'midmorning', kcal: Math.round(perMeal * 0.6), proteinG: Math.round(perMealProtein * 0.8), items: [
+          { name: 'Roasted chana / makhana', grams: 40 },
+          { name: 'Seasonal fruit (guava/apple/papaya)', grams: 150 },
+        ]},
+        { slot: 'lunch', kcal: Math.round(perMeal * 1.4), proteinG: Math.round(perMealProtein * 1.5), items: [
+          { name: isNonveg ? 'Grilled chicken breast' : 'Tofu / soya chunks curry', grams: isNonveg ? 150 : 120 },
+          { name: 'Millet roti (jowar/bajra) (2)', grams: 80 },
+          { name: 'Dal / rajma / chole', grams: 150 },
+          { name: 'Steamed sabzi + curd', grams: 200 },
+        ]},
+        { slot: 'eveningsnack', kcal: Math.round(perMeal * 0.8), proteinG: Math.round(perMealProtein * 1.0), items: [
+          { name: 'Boiled soya chunks / sprouts', grams: 80 },
+          { name: 'Green tea', grams: 200 },
+        ]},
+        { slot: 'dinner', kcal: Math.round(perMeal * 1.0), proteinG: Math.round(perMealProtein * 1.2), items: [
+          { name: isNonveg ? 'Grilled fish / chicken' : 'Paneer tikka (dry)', grams: isNonveg ? 150 : 120 },
+          { name: 'Steamed vegetables / salad', grams: 200 },
+          { name: 'Millet roti (1) or brown rice (small)', grams: 40 },
+        ]},
+        { slot: 'bedtime', kcal: 80, proteinG: 5, items: [
+          { name: 'Haldi milk (turmeric + black pepper)', grams: 200 },
+          { name: 'Isabgol (1 tsp) in warm water', grams: 5 },
+        ]},
+      ];
+    }
 
     // Build today's workout inline from the generator (same logic as /exercise-plan, lightweight).
     let todayWorkout: any = null;
@@ -96,10 +140,14 @@ coachRouter.get(
       const location = s.exerciseLocation ?? 'home';
       const level = s.fitnessLevel ?? 'intermediate';
       const split = (s as any).trainingSplit ?? defaultTrainingSplit(goal as any, s.gymMembershipMonths);
+      const EXERCISE_LIMITING = new Set(['heart_disease', 'spinal_injury', 'joint_replacement', 'herniated_disc', 'osteoporosis']);
+      const medicalCaution = ((s as any).conditions ?? []).some((c: string) => EXERCISE_LIMITING.has(c)) || profile.reducedMobility;
       const plan = generateWeeklyWorkout(goal as any, location as any, {
         fitnessLevel: level as any, split: split as any,
         startDate: localSunday(offset), today: localToday(offset),
         under18: ageFromDob(s.dob) < 18,
+        medicalCaution,
+        intensityPreference: (s as any).intensityPreference,
         priorityMuscles: (s as any).priorityMuscles,
       });
       todayWorkout = plan.days.find(d => d.label?.startsWith('Today')) ?? null;

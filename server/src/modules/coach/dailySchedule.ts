@@ -172,22 +172,18 @@ export function generateDailySchedule(input: ScheduleInput): DailySchedule {
     });
   }
 
-  // Daily abs / core finisher — aggressive waist reduction, every day including rest days.
-  const absH = isTrainingDay ? trainH + Math.ceil(trainMinutes / 60) : trainH;
-  const absStartMin = isTrainingDay ? 15 : 35;
-  blocks.push({
-    time: fmt(absH, absStartMin), endTime: fmt(absH, absStartMin + 15),
-    type: 'exercise', title: '🔥 Abs & Core Finisher',
-    detail: [
-      'Plank hold: 3×45s',
-      'Bicycle crunches: 3×20',
-      'Leg raises: 3×15',
-      'Russian twists: 3×20',
-      'Mountain climbers: 3×30s',
-      'Dead bug: 3×12/side',
-    ].join(' | '),
-    emoji: '🎯',
-  });
+  // Abs finisher — only on days the workout plan includes core exercises (every other training day).
+  // On rest days or days without core in the plan, skip to avoid overtraining abs.
+  if (!isTrainingDay) {
+    // Rest day abs: light core work for waist reduction
+    const absH = trainH;
+    blocks.push({
+      time: fmt(absH, 35), endTime: fmt(absH, 50),
+      type: 'exercise', title: '🔥 Abs & Core Finisher',
+      detail: 'Plank: 3×45s | Bicycle crunch: 3×20 | Leg raise: 3×15',
+      emoji: '🎯',
+    });
+  }
 
   // Work block
   if (occupation !== 'homemaker') {

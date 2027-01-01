@@ -944,6 +944,12 @@ const DAILY_ABS_POOL: ExerciseItem[] = [
   { name: 'Jackknife sit-up', sets: 3, reps: '12', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
   { name: 'Side plank', sets: 3, reps: '30s each side', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
   { name: 'Reverse plank with leg lift', sets: 3, reps: '20s', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
+  { name: 'Hanging leg raise', sets: 3, reps: '12', type: 'strength', muscleGroup: 'core', equipment: 'pull-up bar' },
+  { name: 'Cable crunch', sets: 3, reps: '15', type: 'strength', muscleGroup: 'core', equipment: 'cable' },
+  { name: 'Ab wheel rollout', sets: 3, reps: '10', type: 'strength', muscleGroup: 'core', equipment: 'ab wheel' },
+  { name: 'Weighted decline sit-up', sets: 3, reps: '12', type: 'strength', muscleGroup: 'core', equipment: 'bench' },
+  { name: 'Dragon flag (negative)', sets: 3, reps: '6-8', type: 'strength', muscleGroup: 'core', equipment: 'bench' },
+  { name: 'Pallof press', sets: 3, reps: '12 each side', type: 'strength', muscleGroup: 'core', equipment: 'cable' },
 ];
 const GENTLE_DAILY_ABS_POOL: ExerciseItem[] = [
   { name: 'Dead bug (slow, controlled)', sets: 2, reps: '8 each side', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
