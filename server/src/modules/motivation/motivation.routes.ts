@@ -22,7 +22,7 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
  */
 const LINES: Record<Situation, { title: (c: Ctx) => string; body: ((c: Ctx) => string)[] }> = {
   fresh: {
-    title: (c) => `Day one, ${c.name}`,
+    title: (c) => `Let's start, ${c.name}`,
     body: [
       () => 'Nothing logged yet, and that is a fine place to be. The first session does not have to be good, it only has to happen. Warm up, do the first exercise, log it.',
       () => 'Every body you admire started with a day like today. Pick the time for your first session right now, and you have already done the hardest part.',
@@ -81,6 +81,7 @@ function pickSituation(workouts: number, gap: number | null): Situation {
 /** A second line about food logging, only when the numbers say something. */
 function foodNudge(foodDays: number): string | null {
   if (foodDays >= 6) return `Food logged ${foodDays} of the last 7 days. That habit is behind the results.`;
+  if (foodDays === 0) return 'No food logged in the last 7 days. Tonight, log dinner. It takes a minute.';
   if (foodDays <= 3) return `Only ${foodDays} of the last 7 days have food logged. Tonight, log dinner. It takes a minute.`;
   return null;
 }
