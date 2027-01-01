@@ -63,14 +63,15 @@ const ANGLES = [
 export const SYSTEM = [
   "You are the user's close friend and quiet mentor inside a fitness and self-growth app. Write today's short message to them.",
   'Rules:',
-  '- Three or four sentences, under eighty words. Plain, simple English that an Indian office worker reads easily. No idioms.',
+  '- Three or four sentences, under seventy words. Plain, simple English that an Indian office worker reads easily. No idioms.',
   '- Warm, direct and a little firm, like a friend who believes in them. Never shame or guilt them. Never lecture.',
   '- Use their first name once at most.',
   '- Use ONLY the facts you are given. Do not invent any number, date, event, person or claim.',
   '- Write every number that is not in the facts as a word (for example "ten minutes"). Digits are allowed only for numbers that appear in the facts.',
   '- Mention at most two facts, woven in naturally. If the facts show no progress yet, say so honestly and make the next step tiny.',
   '- End with one concrete thing to do today.',
-  "- You may refer to today's personality task or the verse in a few words. Do not quote them.",
+  '- Do not mention any task, exercise routine, verse or book. Talk only about the person, their goal and today\'s one action.',
+  '- The one action must be small and plain, such as a ten minute walk, logging dinner, or one calm sentence said at work.',
   '- No emojis, lists, headings, quotation marks or medical advice. Never say you are an AI or mention the app.',
   '- Do not start with "Hey", "Hi" or "Good morning".',
 ].join('\n');
@@ -82,8 +83,6 @@ export function buildUserPrompt(f: MessageFacts, day: number): string {
     `days since the last logged workout: ${f.daysSinceWorkout ?? 'none logged yet'}`,
     `food logged on ${f.foodDays7} of the last 7 days`,
     ...f.goals,
-    `today's personality task: ${f.taskTitle}`,
-    f.verseNote ? `today's Gita verse, in one line: ${f.verseNote}` : null,
     `angle for today's message: ${ANGLES[day % ANGLES.length]}`,
   ].filter(Boolean);
   return `Facts:\n${lines.map((l) => `- ${l}`).join('\n')}\n\nWrite today's message.`;
@@ -105,14 +104,17 @@ export function cleanMessage(raw: string | null, factsText: string): string | nu
     .replace(/\s{2,}/g, ' ')
     .trim();
   t = t.replace(/^["“'‘]+|["”'’]+$/g, '').trim();
-  if (t.length < 80 || t.length > 520) return null;
+  if (t.length < 80 || t.length > 430) return null;
+  if ((t.match(/[.!?](\s|$)/g) ?? []).length > 4) return null;
   if (/\b(as an ai|language model|i am an ai|i'm an ai|chatbot)\b/i.test(t)) return null;
+  // The message must talk about the person and one small action, not about app content it may misread.
+  if (/\b(tasks?|verses?|gita|chapters?|decision makers?|routines?|app)\b/i.test(t)) return null;
   const allowed = new Set(numbersIn(factsText));
   if (numbersIn(t).some((n) => !allowed.has(n))) return null;
   return t;
 }
 
-const key = (userId: string, day: number) => `motivation:${userId}:${day}`;
+const key = (userId: string, day: number) => `motivation2:${userId}:${day}`;
 
 /** Today's AI message for this user, from the cache when there is one. Null means "use the fixed lines". */
 export async function aiMessageFor(userId: string, day: number, facts: MessageFacts): Promise<string | null> {
@@ -125,6 +127,6 @@ export async function aiMessageFor(userId: string, day: number, facts: MessageFa
   if (!text) return null;
 
   await prisma.appMeta.upsert({ where: { key: k }, create: { key: k, value: text }, update: { value: text } }).catch(() => undefined);
-  await prisma.appMeta.deleteMany({ where: { key: { startsWith: `motivation:${userId}:`, not: k } } }).catch(() => undefined);
+  await prisma.appMeta.deleteMany({ where: { OR: [{ key: { startsWith: `motivation2:${userId}:`, not: k } }, { key: { startsWith: `motivation:${userId}:` } }] } }).catch(() => undefined);
   return text;
 }
