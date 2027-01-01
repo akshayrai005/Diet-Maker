@@ -1,4 +1,4 @@
-export type Category = 'talk' | 'body' | 'work' | 'people' | 'mind';
+export type Category = 'talk' | 'body' | 'work' | 'people' | 'mind' | 'respect';
 
 export interface Task {
   category: Category;

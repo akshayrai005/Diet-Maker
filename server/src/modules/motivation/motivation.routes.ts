@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { prisma } from '../../lib/prisma';
 import { asyncHandler } from '../../lib/asyncHandler';
 import { requireAuth, type AuthedRequest } from '../../middleware/auth';
+import { taskForDay } from '../growth/growth.routes';
+import { aiMessageFor, goalLines } from './aiMessage';
 import { GITA_CREDIT, verseForDay } from './gita';
 
 export const motivationRouter = Router();
@@ -110,13 +112,21 @@ motivationRouter.get('/growth/motivation', requireAuth, asyncHandler(async (req:
   const set = LINES[situation];
   const body = set.body[day % set.body.length]!;
 
-  const found = await verseForDay(day);
+  const [found, goals] = await Promise.all([verseForDay(day), goalLines(userId)]);
+  // A fresh message written each day from the user's real data. If the AI is off, slow or says something unsafe,
+  // the fixed lines above are used instead.
+  const ai = await aiMessageFor(userId, day, {
+    name, workoutDays7: workouts, foodDays7: foodDays, daysSinceWorkout: gap, goals,
+    taskTitle: taskForDay(day).t.title,
+    verseNote: found?.verse.summary ?? null,
+  });
   res.json({
     day,
     name,
     situation,
     title: set.title(ctx),
-    message: body(ctx),
+    message: ai ?? body(ctx),
+    source: ai ? 'ai' : 'fixed',
     nudge: foodNudge(foodDays),
     stats: { workoutDays7: workouts, foodDays7: foodDays, daysSinceWorkout: gap },
     verse: found

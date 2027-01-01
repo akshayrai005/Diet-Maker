@@ -6,6 +6,8 @@ import { BODY_MORE } from './tasks.body';
 import { WORK_MORE } from './tasks.work';
 import { PEOPLE_MORE } from './tasks.people';
 import { MIND_MORE } from './tasks.mind';
+import { RESPECT_MORE } from './tasks.respect';
+import { POLITICS_MORE } from './tasks.politics';
 
 export const growthRouter = Router();
 growthRouter.use(requireAuth as any);
@@ -16,6 +18,7 @@ const LABEL: Record<Task['category'], { emoji: string; name: string }> = {
   work: { emoji: '💼', name: 'At work' },
   people: { emoji: '❤️', name: 'Girlfriend and family' },
   mind: { emoji: '🧠', name: 'Mind and emotions' },
+  respect: { emoji: '🤝', name: 'Earning respect' },
 };
 
 /** Tasks are plain practice drills. Editing this list changes the app without a new release. */
@@ -72,7 +75,7 @@ const BASE_TASKS: Task[] = [
 ];
 
 /** 73 tasks per area, 365 in all: a full year with no repeats. */
-const TASKS: Task[] = [...BASE_TASKS, ...TALK_MORE, ...BODY_MORE, ...WORK_MORE, ...PEOPLE_MORE, ...MIND_MORE];
+const TASKS: Task[] = [...BASE_TASKS, ...TALK_MORE, ...BODY_MORE, ...WORK_MORE, ...PEOPLE_MORE, ...MIND_MORE, ...RESPECT_MORE, ...POLITICS_MORE];
 
 /** Day number in India time, so "today" changes at midnight IST. */
 function epochDayIst(): number {
@@ -80,12 +83,17 @@ function epochDayIst(): number {
 }
 
 /** Categories rotate each day; inside a category the tasks walk in order, so nothing repeats until the whole set is used. */
-growthRouter.get('/growth/task', (_req, res) => {
-  const day = epochDayIst();
+export function taskForDay(day: number): { cat: Task['category']; t: Task } {
   const cats = Object.keys(LABEL) as Task['category'][];
   const cat = cats[day % cats.length]!;
   const pool = TASKS.filter((t) => t.category === cat);
   const t = pool[Math.floor(day / cats.length) % pool.length]!;
+  return { cat, t };
+}
+
+growthRouter.get('/growth/task', (_req, res) => {
+  const day = epochDayIst();
+  const { cat, t } = taskForDay(day);
   res.json({
     day,
     category: cat,

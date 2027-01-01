@@ -51,6 +51,7 @@ data class DailyStory(
     val title: String,
     val author: String,
     val themeLabel: String,
+    val hook: String,
     val sectionTitle: String,
     val minutes: Int,
     val audioUrl: String,
@@ -83,6 +84,7 @@ class StoryViewModel @Inject constructor(private val repo: AppRepository) : View
             title = s("title") ?: return null,
             author = s("author").orEmpty(),
             themeLabel = s("themeLabel").orEmpty(),
+            hook = s("hook").orEmpty(),
             sectionTitle = s("sectionTitle").orEmpty(),
             minutes = o["minutes"]?.jsonPrimitive?.intOrNull ?: 0,
             audioUrl = s("audioUrl") ?: return null,
@@ -142,6 +144,9 @@ fun StoryCard(modifier: Modifier = Modifier, vm: StoryViewModel = hiltViewModel(
                             (if (s.reader.isNotBlank()) " · read by ${s.reader}" else "") + " · ${s.minutes} min",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (s.hook.isNotBlank()) {
+                        Text(s.hook, style = MaterialTheme.typography.bodyMedium, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = StoryTeal)
+                    }
                     if (mine) {
                         val frac = if (ui.durMs > 0) ui.posMs.toFloat() / ui.durMs else 0f
                         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(StoryTeal.copy(alpha = 0.2f))) {

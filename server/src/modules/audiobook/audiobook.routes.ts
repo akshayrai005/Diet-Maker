@@ -4,52 +4,49 @@ import { requireAuth } from '../../middleware/auth';
 export const audiobookRouter = Router();
 audiobookRouter.use(requireAuth as any);
 
-export type Theme = 'business' | 'struggle' | 'success' | 'persistence';
+export type Theme = 'business' | 'struggle' | 'success' | 'persistence' | 'wisdom';
 
 export const THEME_LABEL: Record<Theme, string> = {
   business: 'Business',
   struggle: 'Struggle',
   success: 'Success',
-  persistence: 'Failure and persistence',
+  persistence: 'Courage and persistence',
+  wisdom: 'Indian wisdom',
 };
 
 /**
- * LibriVox recordings (public domain, read by human volunteers) grouped by theme.
+ * LibriVox recordings (public domain, read by human volunteers). Only collections where EACH recording is one
+ * complete, standalone story (one person's life, one tale) are used, so a day's listen has a start and an end.
  * Changing this list changes the stories without a new app release.
  */
 export const BOOKS: { id: number; theme: Theme }[] = [
-  // business
-  { id: 4431, theme: 'business' }, // Henry Ford, My Life and Work
-  { id: 3700, theme: 'business' }, // Acres of Diamonds
-  { id: 3582, theme: 'business' }, // The Science of Getting Rich
+  // business: one person's working life per recording
   { id: 5397, theme: 'business' }, // Captains of Industry
-  { id: 2902, theme: 'business' }, // The Path of Prosperity
-  { id: 4277, theme: 'business' }, // Living on Half a Dime a Day
-  { id: 1143, theme: 'business' }, // Autobiography of Benjamin Franklin
-  // struggle
-  { id: 2632, theme: 'struggle' }, // Up from Slavery
-  { id: 1123, theme: 'struggle' }, // Frederick Douglass
-  { id: 17118, theme: 'struggle' }, // Daniel Boone, Backwoodsman
-  { id: 8715, theme: 'struggle' }, // The Man Who Dared a King
-  // success
-  { id: 1968, theme: 'success' }, // As a Man Thinketh
-  { id: 1102, theme: 'success' }, // How to Live on Twenty-Four Hours a Day
-  { id: 6399, theme: 'success' }, // The Science of Being Great
-  { id: 4416, theme: 'success' }, // Zorra Boys, or How to Succeed
-  { id: 3516, theme: 'success' }, // Mental Efficiency
-  { id: 2949, theme: 'success' }, // Mastery of Destiny
-  { id: 2664, theme: 'success' }, // The Majesty of Calmness
-  { id: 1730, theme: 'success' }, // The Power of Concentration
-  // failure and persistence
-  { id: 19711, theme: 'persistence' }, // Stories of Grit
-  { id: 6483, theme: 'persistence' }, // Will and the Way Stories
-  { id: 16933, theme: 'persistence' }, // Story of Edison
+  { id: 16458, theme: 'business' }, // How They Succeeded
+  // struggle: poor, blind, lame or enslaved people who rose
+  { id: 19711, theme: 'struggle' }, // Stories of Grit
+  { id: 6442, theme: 'struggle' }, // Lives of Poor Boys Who Became Famous
+  { id: 6483, theme: 'struggle' }, // Will and the Way Stories
+  // success: how things were made
+  { id: 9981, theme: 'success' }, // Great Inventors and Their Inventions
+  // courage and persistence
   { id: 2680, theme: 'persistence' }, // Hero Tales from American History
-  { id: 2114, theme: 'persistence' }, // Four Great Americans
-  { id: 707, theme: 'persistence' }, // Edison, His Life and Inventions
-  { id: 15579, theme: 'persistence' }, // Benjamin Franklin (McKown)
-  { id: 1095, theme: 'persistence' }, // Meditations of Marcus Aurelius
+  // Indian wisdom: short fables and tales with a moral
+  { id: 18645, theme: 'wisdom' }, // Panchatantra
+  { id: 7784, theme: 'wisdom' }, // Jataka Tales
 ];
+
+/** Forewords, prefaces and notes are not stories. */
+const NOT_A_STORY = /^\s*(\d+\s*[-.:]?\s*)?(preface|introduction|introductory note|publisher|translator|foreword|note\b)/i;
+
+/** A question to carry while listening. Phrased as a question so it never claims something the recording does not say. */
+export const HOOKS: Record<Theme, string> = {
+  business: 'While you listen, ask: what did this person notice or do that others skipped?',
+  struggle: 'While you listen, ask: where does this person almost give up, and what keeps them going?',
+  success: 'While you listen, ask: how many failed tries came before this worked?',
+  persistence: 'While you listen, ask: what did this person choose to do when it would have been easier to stop?',
+  wisdom: 'While you listen, ask: what is the lesson here, and where have I seen it at work in my own life?',
+};
 
 const MIN_SECONDS = 120; // skip forewords and credits
 const MAX_SECONDS = 45 * 60; // a daily story, not a whole afternoon
@@ -85,6 +82,7 @@ export function parseBook(raw: any, theme: Theme): LoadedBook | null {
   for (const s of Array.isArray(raw.sections) ? raw.sections : []) {
     const seconds = parseInt(String(s.playtime ?? '0'), 10) || 0;
     if (seconds < MIN_SECONDS || seconds > MAX_SECONDS) continue;
+    if (NOT_A_STORY.test(String(s.title ?? ''))) continue;
     let url = String(s.listen_url ?? '').trim().replace(/^http:\/\//, 'https://');
     if (!url) continue;
     if (!/\.mp3$/i.test(url)) url += '.mp3';
@@ -114,7 +112,7 @@ export function parseBook(raw: any, theme: Theme): LoadedBook | null {
  * book's section list, so day N always maps to the same entry.
  */
 export function buildPool(books: LoadedBook[]): PoolEntry[] {
-  const themes: Theme[] = ['business', 'struggle', 'success', 'persistence'];
+  const themes: Theme[] = ['business', 'struggle', 'success', 'persistence', 'wisdom'];
   const perTheme = themes.map((t) => {
     const bs = books.filter((b) => b.theme === t);
     const out: PoolEntry[] = [];
@@ -198,6 +196,7 @@ audiobookRouter.get('/growth/story', async (_req, res) => {
     author: e.author,
     theme: e.theme,
     themeLabel: THEME_LABEL[e.theme],
+    hook: HOOKS[e.theme],
     sectionNumber: e.sectionNumber,
     sectionTitle: e.sectionTitle,
     minutes: Math.max(1, Math.round(e.seconds / 60)),

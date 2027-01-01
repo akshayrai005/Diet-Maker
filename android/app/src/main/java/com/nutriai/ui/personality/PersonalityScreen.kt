@@ -42,6 +42,7 @@ fun PersonalityScreen(modifier: Modifier = Modifier, motivation: MotivationViewM
             Triple("💼", "At work", "Getting noticed, handling extra work, the Friday update, asking for a promotion." to Color(0xFF3F51B5)),
             Triple("❤️", "Girlfriend and family", "Honest and kind instead of blunt, listening, a clean apology." to Color(0xFFFF7043)),
             Triple("🧠", "Mind and emotions", "Anger, ego, criticism, focus, a daily reflection." to Color(0xFF8E24AA)),
+            Triple("🤝", "Earning respect", "Saying no to extra work, claiming credit, asking for a promotion, staying calm when dismissed." to Color(0xFFF9A825)),
         ).forEach { (emoji, title, pair) ->
             KpiSurface(pair.second, Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
