@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -338,11 +339,15 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
 
 @Composable
 private fun MacroRow(label: String, value: String, sub: String, color: Color) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-        shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
-        elevation = CardDefaults.cardElevation(2.dp),
+    val rowShape = RoundedCornerShape(14.dp)
+    val tint = color.copy(alpha = 0.16f).compositeOver(Color.White)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp, vertical = 5.dp)
+            .shadow(8.dp, rowShape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.45f))
+            .clip(rowShape)
+            .background(Brush.verticalGradient(listOf(Color.White, tint))),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),

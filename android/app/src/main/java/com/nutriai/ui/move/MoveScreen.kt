@@ -584,7 +584,14 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 listOf("Today" to false, "Tomorrow" to true).forEach { (label, isTomorrow) ->
                     val on = showTomorrow == isTomorrow
-                    val count = if (isTomorrow) tomorrowPicks.size else todayPicks.size
+                    val count = when {
+                        isTomorrow -> tomorrowPicks.size
+                        todayPicks.isNotEmpty() -> todayPicks.size
+                        else -> shownDay?.let {
+                            it.warmup.orEmpty().size + it.exercises.orEmpty().size + it.core.orEmpty().size +
+                                (if (it.cardio != null) 1 else 0) + it.cooldown.orEmpty().size
+                        } ?: 0
+                    }
                     Column(
                         Modifier
                             .weight(1f)
