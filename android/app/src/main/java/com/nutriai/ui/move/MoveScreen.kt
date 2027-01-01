@@ -500,9 +500,6 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
             }
         }
 
-        // Daily personality task: one small task a day from the server.
-        item(span = { GridItemSpan(2) }) { com.nutriai.ui.personality.PersonalityTaskCard() }
-
         // Diet-exercise link: show how your food intake is shaping today's workout.
         state.dietScaling?.takeIf { it.fuelStatus != "on_track" || it.proteinStatus == "low" }?.let { ds ->
             item(span = { GridItemSpan(2) }) {

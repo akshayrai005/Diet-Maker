@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -81,6 +82,7 @@ private val TABS = listOf(
     TabItem("today", "Today", Icons.Filled.Home, Icons.Outlined.Home),
     TabItem("diet", "Nutrition", Icons.Filled.Restaurant, Icons.Outlined.Restaurant),
     TabItem("move", "Move", Icons.Filled.FitnessCenter, Icons.Outlined.FitnessCenter),
+    TabItem("grow", "Growth", Icons.Filled.SelfImprovement, Icons.Outlined.SelfImprovement),
     TabItem("me", "Profile", Icons.Filled.Person, Icons.Outlined.Person),
 )
 
@@ -194,6 +196,7 @@ fun HomeScreen(
             }
             composable("diet") { com.nutriai.ui.diet.DietScreen(Modifier.fillMaxSize()) }
             composable("move") { com.nutriai.ui.move.MoveScreen(Modifier.fillMaxSize()) }
+            composable("grow") { com.nutriai.ui.personality.PersonalityScreen(Modifier.fillMaxSize()) }
             composable("me") {
                 MoreScreen(
                     Modifier.fillMaxSize(),
