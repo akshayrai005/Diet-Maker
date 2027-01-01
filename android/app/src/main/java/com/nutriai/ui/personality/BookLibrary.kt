@@ -3,6 +3,7 @@ package com.nutriai.ui.personality
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.text.HtmlCompat
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -113,10 +114,10 @@ object BookLibrary {
     }.getOrNull().orEmpty()
 
     // ---- Project Gutenberg (public domain) ----
-    private fun httpGet(url: String): String? = try {
+    private fun httpGet(url: String, connectMs: Int = 15_000, readMs: Int = 40_000): String? = try {
         val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 15_000
-        c.readTimeout = 40_000
+        c.connectTimeout = connectMs
+        c.readTimeout = readMs
         c.instanceFollowRedirects = true
         c.setRequestProperty("User-Agent", "KaizenReader/1.0")
         if (c.responseCode != 200) null else c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -124,25 +125,40 @@ object BookLibrary {
         null
     }
 
+    /** English books matching the query. Null only when neither Project Gutenberg's own search nor Gutendex answered. */
     suspend fun searchGutenberg(query: String): List<GutenbergHit>? = withContext(Dispatchers.IO) {
         val q = query.trim()
         if (q.length < 2) return@withContext emptyList()
-        val json = httpGet("https://gutendex.com/books/?languages=en&search=" + URLEncoder.encode(q, "UTF-8")) ?: return@withContext null
-        runCatching {
-            val arr = JSONObject(json).getJSONArray("results")
-            (0 until minOf(arr.length(), 20)).map { i ->
-                val o = arr.getJSONObject(i)
-                val a = o.optJSONArray("authors")
-                GutenbergHit(o.getInt("id"), o.optString("title"), if (a != null && a.length() > 0) a.getJSONObject(0).optString("name") else "")
-            }
-        }.getOrNull()
+        val enc = URLEncoder.encode(q, "UTF-8")
+        httpGet("https://www.gutenberg.org/ebooks/search/?query=$enc+l.en", 8_000, 15_000)
+            ?.let { parseGutenbergSearch(it) }
+            ?: httpGet("https://gutendex.com/books/?languages=en&search=$enc", 8_000, 12_000)?.let { parseGutendex(it) }
     }
+
+    private fun plain(html: String): String = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString().trim()
+
+    private fun parseGutenbergSearch(html: String): List<GutenbergHit> =
+        html.split("<li class=\"booklink\">").drop(1).mapNotNull { li ->
+            val id = Regex("href=\"/ebooks/(\\d+)\"").find(li)?.groupValues?.get(1)?.toIntOrNull() ?: return@mapNotNull null
+            val title = Regex("<span class=\"title\">(.*?)</span>", RegexOption.DOT_MATCHES_ALL).find(li)?.groupValues?.get(1)?.let(::plain) ?: return@mapNotNull null
+            val author = Regex("<span class=\"subtitle\">(.*?)</span>", RegexOption.DOT_MATCHES_ALL).find(li)?.groupValues?.get(1)?.let(::plain).orEmpty()
+            GutenbergHit(id, title, author)
+        }.take(20)
+
+    private fun parseGutendex(json: String): List<GutenbergHit>? = runCatching {
+        val arr = JSONObject(json).getJSONArray("results")
+        (0 until minOf(arr.length(), 20)).map { i ->
+            val o = arr.getJSONObject(i)
+            val a = o.optJSONArray("authors")
+            GutenbergHit(o.getInt("id"), o.optString("title"), if (a != null && a.length() > 0) a.getJSONObject(0).optString("name") else "")
+        }
+    }.getOrNull()
 
     suspend fun importGutenberg(ctx: Context, hit: GutenbergHit): BookResult = withContext(Dispatchers.IO) {
         val id = "pg_${hit.id}"
         val raw = httpGet("https://www.gutenberg.org/cache/epub/${hit.id}/pg${hit.id}.txt")
             ?: httpGet("https://www.gutenberg.org/ebooks/${hit.id}.txt.utf-8")
-            ?: return@withContext BookResult.Failed("Could not download that book. Check your internet and try again.")
+            ?: return@withContext BookResult.Failed("Could not download that book from Project Gutenberg. Either your internet is off or their site is down. Try again in a minute.")
         val chunks = chunkText(stripGutenberg(raw))
         if (chunks.isEmpty()) return@withContext BookResult.Failed("That book has no readable text.")
         textFile(ctx, id).writeText(chunks.joinToString("\n") { "0|$it" })

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,10 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +49,7 @@ import kotlinx.coroutines.launch
 private val PdfRed = Color(0xFFE53935)
 private val FreeBlue = Color(0xFF3949AB)
 private val NowGreen = Color(0xFF2E7D32)
+private val ShelfColors = listOf(Color(0xFF8E24AA), Color(0xFF00897B), Color(0xFFF4511E), Color(0xFF3949AB), Color(0xFFC62828), Color(0xFF6D4C41))
 
 /** Full-screen reader, opened from the story card. Reads your own PDFs and free public-domain books aloud. */
 @Composable
@@ -65,6 +69,7 @@ private fun BookReaderContent(onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<GutenbergHit>?>(null) }
+    val openGroups = remember { mutableStateMapOf<String, Boolean>() }
 
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> pending?.invoke(); pending = null }
@@ -84,6 +89,13 @@ private fun BookReaderContent(onClose: () -> Unit) {
                 withPermission { ReaderPlayer.play(ctx, r.book) }
             }
         }
+    }
+
+    fun readCurated(b: CuratedBook) {
+        if (busy) return
+        books.firstOrNull { it.id == "pg_${b.id}" }?.let { saved -> withPermission { ReaderPlayer.play(ctx, saved) }; return }
+        busy = true; status = "Downloading “${b.title}”…"
+        scope.launch { opened(BookLibrary.importGutenberg(ctx, GutenbergHit(b.id, b.title, b.author))) }
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -117,10 +129,10 @@ private fun BookReaderContent(onClose: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(onClick = { ReaderPlayer.skip(ctx, -1) }, modifier = Modifier.weight(1f)) { Text("Back") }
-                        Button(onClick = { if (ui.playing) ReaderPlayer.pause(ctx) else ReaderPlayer.resume(ctx) }, modifier = Modifier.weight(1.3f)) { Text(if (ui.playing) "Pause" else "Play") }
-                        OutlinedButton(onClick = { ReaderPlayer.skip(ctx, 1) }, modifier = Modifier.weight(1f)) { Text("Next") }
-                        OutlinedButton(onClick = { ReaderPlayer.stop(ctx) }, modifier = Modifier.weight(1f)) { Text("Stop") }
+                        PlayerButton("Back") { ReaderPlayer.skip(ctx, -1) }
+                        PlayerButton(if (ui.playing) "Pause" else "Play", primary = true, weight = 1.4f) { if (ui.playing) ReaderPlayer.pause(ctx) else ReaderPlayer.resume(ctx) }
+                        PlayerButton("Next") { ReaderPlayer.skip(ctx, 1) }
+                        PlayerButton("Stop") { ReaderPlayer.stop(ctx) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(0.8f to "0.8x", 1.0f to "1x", 1.25f to "1.25x", 1.5f to "1.5x").forEach { (r, label) ->
@@ -133,6 +145,34 @@ private fun BookReaderContent(onClose: () -> Unit) {
         ui.message?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = NowGreen, fontWeight = FontWeight.SemiBold) }
         status?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
 
+        Text("📚 ${BuiltInBooks.count} free books to read aloud", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+        Text("Public-domain books, each opened straight from Project Gutenberg. Tap a shelf.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        BuiltInBooks.groups.forEachIndexed { gi, g ->
+            val open = openGroups[g.name] == true
+            val tint = ShelfColors[gi % ShelfColors.size]
+            KpiSurface(tint, Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable { openGroups[g.name] = !open }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(g.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                            Text("${g.books.size} books · ${g.blurb}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(if (open) "▾" else "▸", style = MaterialTheme.typography.titleMedium, color = tint, fontWeight = FontWeight.ExtraBold)
+                    }
+                    if (open) g.books.forEach { b ->
+                        val saved = books.any { it.id == "pg_${b.id}" }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(b.title, fontWeight = FontWeight.Bold, maxLines = 2)
+                                Text(b.author, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { readCurated(b) }) { Text(if (saved) "Resume" else "Read") }
+                        }
+                    }
+                }
+            }
+        }
+
         KpiSurface(PdfRed, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("📄 A PDF from your phone", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
@@ -143,7 +183,8 @@ private fun BookReaderContent(onClose: () -> Unit) {
 
         KpiSurface(FreeBlue, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("📖 Free books (Project Gutenberg)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                Text("🔎 Find another free book", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                Text("Searches Project Gutenberg in English.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Title or author, e.g. Carnegie") })
                 Button(
                     onClick = {
@@ -153,7 +194,7 @@ private fun BookReaderContent(onClose: () -> Unit) {
                                 val r = BookLibrary.searchGutenberg(query)
                                 busy = false
                                 hits = r
-                                status = when { r == null -> "Could not reach the book catalogue. Check your internet."; r.isEmpty() -> "No free books found. Try the author's surname."; else -> null }
+                                status = when { r == null -> "Could not reach Project Gutenberg's search. Either your internet is off or their site is down. Try again in a minute."; r.isEmpty() -> "No free books found. Try the author's surname."; else -> null }
                             }
                         }
                     },

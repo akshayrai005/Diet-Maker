@@ -152,12 +152,10 @@ fun StoryCard(modifier: Modifier = Modifier, vm: StoryViewModel = hiltViewModel(
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedButton(onClick = { StoryPlayer.seekBy(ctx, -15_000) }, modifier = Modifier.weight(1f)) { Text("−15s") }
-                            Button(onClick = { if (ui.playing) StoryPlayer.pause(ctx) else StoryPlayer.resume(ctx) }, modifier = Modifier.weight(1.3f)) {
-                                Text(if (ui.playing) "Pause" else "Play")
-                            }
-                            OutlinedButton(onClick = { StoryPlayer.seekBy(ctx, 15_000) }, modifier = Modifier.weight(1f)) { Text("+15s") }
-                            OutlinedButton(onClick = { StoryPlayer.stop(ctx) }, modifier = Modifier.weight(1f)) { Text("Stop") }
+                            PlayerButton("−15s") { StoryPlayer.seekBy(ctx, -15_000) }
+                            PlayerButton(if (ui.playing) "Pause" else "Play", primary = true, weight = 1.4f) { if (ui.playing) StoryPlayer.pause(ctx) else StoryPlayer.resume(ctx) }
+                            PlayerButton("+15s") { StoryPlayer.seekBy(ctx, 15_000) }
+                            PlayerButton("Stop") { StoryPlayer.stop(ctx) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(0.8f to "0.8x", 1.0f to "1x", 1.25f to "1.25x", 1.5f to "1.5x").forEach { (r, label) ->
