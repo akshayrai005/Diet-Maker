@@ -1,5 +1,7 @@
 package com.nutriai.ui.schedule
 
+import androidx.compose.ui.graphics.compositeOver
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -69,7 +75,7 @@ fun ExerciseSettingsScreen(viewModel: ExerciseSettingsViewModel = hiltViewModel(
         Text("⚙️ Exercise Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         // Workout time
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("🕐 Workout Time", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("Your meals and supplements will be timed around this", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -111,17 +117,20 @@ fun ExerciseSettingsScreen(viewModel: ExerciseSettingsViewModel = hiltViewModel(
         }
 
         // Rest days
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("🛋️ Rest Days", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("Select your preferred rest days (AI will plan around them)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     allDays.forEach { day ->
-                        FilterChip(
-                            selected = day in restDays,
-                            onClick = { if (day in restDays) restDays.remove(day) else restDays.add(day) },
-                            label = { Text(day, style = MaterialTheme.typography.labelSmall) },
-                        )
+                        val on = day in restDays
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.weight(1f).height(40.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                .background(if (on) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFFE91E63), androidx.compose.ui.graphics.Color(0xFF7B1FA2))) else androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.White))
+                                .clickable { if (on) restDays.remove(day) else restDays.add(day) },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(day, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (on) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF374151), maxLines = 1) }
                     }
                 }
                 if (restDays.isEmpty()) Text("💡 Recommended: 2 rest days per week (e.g. Wed + Sun)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
@@ -129,7 +138,7 @@ fun ExerciseSettingsScreen(viewModel: ExerciseSettingsViewModel = hiltViewModel(
         }
 
         // Default rest between sets
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("⏱️ Default Rest Between Sets", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,7 +161,7 @@ fun ExerciseSettingsScreen(viewModel: ExerciseSettingsViewModel = hiltViewModel(
         }
 
         // Toggles
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("🔧 Preferences", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

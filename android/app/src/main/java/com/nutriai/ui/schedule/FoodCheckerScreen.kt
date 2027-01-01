@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -294,7 +295,7 @@ private fun ScienceResultCard(result: JsonObject) {
                             Text(bodyEffect, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
                         }
                         for (note in notes) {
-                            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.6f))) {
+                            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.6f).compositeOver(MaterialTheme.colorScheme.surface))) {
                                 Column(Modifier.padding(8.dp)) {
                                     Text("🏥 ${note.condition}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = accent)
                                     Text(note.note, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)

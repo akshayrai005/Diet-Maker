@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -183,7 +184,7 @@ fun RecoveryScreen(vm: RecoveryViewModel = hiltViewModel()) {
 
         // Tips
         if (state.tips.isNotEmpty()) {
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF38BDF8).copy(alpha = 0.1f))) {
+            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF38BDF8).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("💡 Recovery Tips", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     state.tips.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }

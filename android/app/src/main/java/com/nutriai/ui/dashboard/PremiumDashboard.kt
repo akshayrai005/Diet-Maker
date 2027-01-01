@@ -398,7 +398,7 @@ private fun HeroSection(greetingName: String?, streakDays: Int, dashboard: Dashb
             if (streakDays > 0) {
                 Card(
                     shape = RoundedCornerShape(SharpRadius),
-                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.2f)),
+                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.2f).compositeOver(MaterialTheme.colorScheme.surface)),
                     elevation = CardDefaults.cardElevation(0.dp),
                 ) {
                     Row(Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -992,7 +992,7 @@ private fun RiskRows(findings: List<com.nutriai.data.remote.dto.RiskFinding>) {
                         Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(SharpRadius),
                         elevation = CardDefaults.cardElevation(0.dp),
-                        colors = CardDefaults.cardColors(containerColor = findColor.copy(alpha = 0.08f)),
+                        colors = CardDefaults.cardColors(containerColor = findColor.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)),
                     ) {
                         Text(
                             "→ ${f.nextAction}",

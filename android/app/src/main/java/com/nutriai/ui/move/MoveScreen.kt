@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -491,7 +492,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 Card(
                     Modifier.fillMaxWidth(),
                     shape = Sharp,
-                    colors = CardDefaults.cardColors(containerColor = BrandGreen.copy(alpha = 0.1f)),
+                    colors = CardDefaults.cardColors(containerColor = BrandGreen.copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)),
                 ) {
                     Text(msg, Modifier.padding(Spacing.sm), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = BrandGreen)
                 }
@@ -646,7 +647,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
             item(span = { GridItemSpan(2) }) {
                 Card(
                     Modifier.fillMaxWidth(), shape = Sharp,
-                    colors = CardDefaults.cardColors(containerColor = KaizenBlue.copy(alpha = 0.08f)),
+                    colors = CardDefaults.cardColors(containerColor = KaizenBlue.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)),
                     elevation = CardDefaults.cardElevation(3.dp),
                 ) {
                     Row(Modifier.padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

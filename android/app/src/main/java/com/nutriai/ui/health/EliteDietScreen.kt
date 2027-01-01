@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -131,7 +132,7 @@ private fun AthleteHeader(title: String, philosophy: String, color: Color) {
     Card(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
+        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)),
         elevation = CardDefaults.cardElevation(4.dp),
     ) {
         Column(Modifier.padding(Spacing.md)) {

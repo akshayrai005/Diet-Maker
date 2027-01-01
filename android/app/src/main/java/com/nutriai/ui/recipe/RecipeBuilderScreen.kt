@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -576,7 +577,7 @@ private fun CreateRecipeDialog(onDismiss: () -> Unit, onSave: (String, List<Reci
             Text("📋 Your mix", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             ingredients.forEachIndexed { i, ing ->
                 val color = palette[i % palette.size]
-                Card(Modifier.fillMaxWidth(), shape = Sharp, colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)), elevation = CardDefaults.cardElevation(0.dp)) {
+                Card(Modifier.fillMaxWidth(), shape = Sharp, colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)), elevation = CardDefaults.cardElevation(0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(

@@ -64,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -269,7 +270,7 @@ fun LogScreen(
                     // Barcode scanner button
                     Card(
                         shape = Sharp,
-                        colors = CardDefaults.cardColors(containerColor = BrandAmber.copy(alpha = 0.15f)),
+                        colors = CardDefaults.cardColors(containerColor = BrandAmber.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)),
                         border = BorderStroke(1.dp, BrandAmber.copy(alpha = 0.3f)),
                         modifier = Modifier.size(48.dp).clickable { showBarcode = true },
                     ) {
@@ -766,7 +767,7 @@ private fun QuickRow(
         names.forEachIndexed { i, n ->
             Card(
                 shape = Sharp,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface)),
                 modifier = Modifier.clickable { onPick(i) },
             ) {
                 Text(n, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)

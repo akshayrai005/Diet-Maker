@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -96,7 +97,7 @@ fun FeatureCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = accentColor.copy(alpha = 0.08f)),
+        colors = CardDefaults.cardColors(containerColor = accentColor.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)),
         onClick = onClick ?: {},
         enabled = onClick != null,
     ) {

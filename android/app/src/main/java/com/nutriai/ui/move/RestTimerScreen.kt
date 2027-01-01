@@ -81,7 +81,7 @@ private enum class ExerciseType(val label: String, val suggestedSeconds: Int, va
 fun RestTimerScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var totalSeconds by remember { mutableIntStateOf(90) }
-    var remainingSeconds by remember { mutableIntStateOf(0) }
+    var remainingSeconds by remember { mutableIntStateOf(90) }
     var isRunning by remember { mutableStateOf(false) }
     var isDone by remember { mutableStateOf(false) }
     var selectedType by remember { mutableStateOf<ExerciseType?>(null) }
@@ -98,7 +98,7 @@ fun RestTimerScreen(modifier: Modifier = Modifier) {
     }
 
     val progress by animateFloatAsState(
-        targetValue = if (totalSeconds > 0 && isRunning) remainingSeconds.toFloat() / totalSeconds else if (isDone) 0f else 1f,
+        targetValue = if (isDone) 0f else if (totalSeconds > 0) (remainingSeconds.toFloat() / totalSeconds).coerceIn(0f, 1f) else 1f,
         animationSpec = tween(300),
         label = "progress",
     )

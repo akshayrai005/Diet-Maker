@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -147,7 +148,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
 
         // Highlights
         if (state.highlights.isNotEmpty()) {
-            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f))) {
+            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("✅ Highlights", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF10B981))
                     state.highlights.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -157,7 +158,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
 
         // Warnings
         if (state.warnings.isNotEmpty()) {
-            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f))) {
+            Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("⚠️ Needs Attention", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444))
                     state.warnings.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -194,7 +195,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
         // Best/worst day
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             state.bestDay?.let {
-                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(end = 4.dp)) {
+                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)), modifier = Modifier.weight(1f).padding(end = 4.dp)) {
                     Column(Modifier.padding(Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🏆 Best Day", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         Text(it.takeLast(5), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -202,7 +203,7 @@ fun WeeklyInsightsScreen(vm: WeeklyInsightsViewModel = hiltViewModel()) {
                 }
             }
             state.worstDay?.let {
-                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f)), modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+                Card(shape = CardShape, elevation = CardDefaults.cardElevation(3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)), modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                     Column(Modifier.padding(Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("📉 Weakest Day", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         Text(it.takeLast(5), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

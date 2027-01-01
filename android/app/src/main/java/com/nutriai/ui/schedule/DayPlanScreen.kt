@@ -109,7 +109,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f).compositeOver(MaterialTheme.colorScheme.surface)),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("💬 Coach says", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
@@ -269,7 +269,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = KaizenCoral.copy(alpha = 0.08f)),
+                            colors = CardDefaults.cardColors(containerColor = KaizenCoral.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("🚫 Foods to AVOID today", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = KaizenCoral)
@@ -295,7 +295,7 @@ fun DayPlanScreen(modifier: Modifier = Modifier, vm: DayPlanViewModel = hiltView
                         Card(
                             Modifier.fillMaxWidth().padding(bottom = Spacing.md),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = BrandGreen.copy(alpha = 0.08f)),
+                            colors = CardDefaults.cardColors(containerColor = BrandGreen.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surface)),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text("✅ Eat MORE of these", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = BrandGreen)
@@ -394,10 +394,13 @@ private fun buildProteinPlan(targetG: Int): List<String> {
 
 @Composable
 private fun SummaryChip(modifier: Modifier, emoji: String, label: String) {
-    Card(
-        modifier, shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(4.dp),
+    val shape = RoundedCornerShape(14.dp)
+    val c = Color(0xFF7B1FA2)
+    Box(
+        modifier
+            .shadow(8.dp, shape, ambientColor = c.copy(alpha = 0.25f), spotColor = c.copy(alpha = 0.40f))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White, c.copy(alpha = 0.10f).compositeOver(Color.White)))),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 6.dp),
@@ -409,7 +412,6 @@ private fun SummaryChip(modifier: Modifier, emoji: String, label: String) {
         }
     }
 }
-
 @Composable
 private fun TimelineBlock(block: ScheduleBlock) {
     val isDark = androidx.compose.foundation.isSystemInDarkTheme()

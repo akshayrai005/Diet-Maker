@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -230,7 +231,7 @@ fun GroceryScreen(
                 Card(
                     Modifier.fillMaxWidth(),
                     shape = Sharp,
-                    colors = CardDefaults.cardColors(containerColor = catColor.copy(alpha = 0.1f)),
+                    colors = CardDefaults.cardColors(containerColor = catColor.copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)),
                     border = BorderStroke(1.5.dp, catColor.copy(alpha = 0.3f)),
                 ) {
                     Row(

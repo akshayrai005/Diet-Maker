@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -174,7 +175,7 @@ fun FormGuideScreen() {
             }
 
             // Breathing
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF38BDF8).copy(alpha = 0.1f))) {
+            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF38BDF8).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Row(Modifier.padding(Spacing.md), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("🫁", fontSize = 24.sp)
                     Column {
@@ -185,7 +186,7 @@ fun FormGuideScreen() {
             }
 
             // Tips
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f))) {
+            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("✅ Pro Tips", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF10B981))
                     guide.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -193,7 +194,7 @@ fun FormGuideScreen() {
             }
 
             // Common mistakes
-            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f))) {
+            Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface))) {
                 Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("❌ Common Mistakes", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444))
                     guide.commonMistakes.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -202,7 +203,7 @@ fun FormGuideScreen() {
 
             // Grip adaptation note
             guide.gripNote?.let { note ->
-                Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFB547).copy(alpha = 0.15f))) {
+                Card(shape = Sharp, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFB547).copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface))) {
                     Row(Modifier.padding(Spacing.md), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("🤲", fontSize = 24.sp)
                         Column {

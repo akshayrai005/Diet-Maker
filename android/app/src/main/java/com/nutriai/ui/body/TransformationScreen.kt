@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -310,7 +311,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = shape,
-                colors = CardDefaults.cardColors(containerColor = RecoveryColor.copy(alpha = 0.1f)),
+                colors = CardDefaults.cardColors(containerColor = RecoveryColor.copy(alpha = 0.1f).compositeOver(MaterialTheme.colorScheme.surface)),
             ) {
                 Text(
                     "⚠️ $disclaimer",

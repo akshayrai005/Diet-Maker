@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -58,32 +59,17 @@ data class ExerciseVideo(
 
 @Composable
 fun ExerciseVideoPlayer(video: ExerciseVideo, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val player = remember {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(video.videoUrl))
-            repeatMode = Player.REPEAT_MODE_ALL
-            prepare()
-        }
-    }
-
-    DisposableEffect(Unit) { onDispose { player.release() } }
-
+    var failed by remember(video.videoUrl) { mutableStateOf(false) }
     Column(modifier) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color.Black),
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.White),
             contentAlignment = Alignment.Center,
         ) {
-            AndroidView(
-                factory = {
-                    PlayerView(it).apply {
-                        this.player = player
-                        useController = true
-                        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (failed) {
+                Text("Demo unavailable - follow the steps below", style = MaterialTheme.typography.bodySmall, color = Color(0xFF6B7280))
+            } else {
+                GifImage(url = video.videoUrl, onError = { failed = true })
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,7 +110,7 @@ fun VideoLibraryScreen() {
                 item {
                     ExerciseVideoPlayer(playingVideo!!, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
-                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f).compositeOver(MaterialTheme.colorScheme.surface))) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("📝 Steps", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             playingVideo!!.steps.forEachIndexed { i, step ->

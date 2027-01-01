@@ -197,7 +197,7 @@ private fun thumbUrl(gifUrl: String): String =
 
 /** Loads an animated GIF with a decoder-enabled Coil ImageLoader; reports load failures to fall back. */
 @Composable
-private fun GifImage(url: String, onError: () -> Unit, showSpinner: Boolean = true) {
+internal fun GifImage(url: String, onError: () -> Unit, showSpinner: Boolean = true) {
     val context = LocalContext.current
     val loader = remember {
         ImageLoader.Builder(context)
