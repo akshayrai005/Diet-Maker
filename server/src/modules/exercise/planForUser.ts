@@ -26,7 +26,8 @@ export async function weeklyWorkoutForUser(userId: string, offsetMin = 0): Promi
   const location: ExerciseLocation = s.exerciseLocation ?? 'home';
   const goal: BodyGoal = s.bodyGoal ?? goalToBody(profile.goal);
   const under18 = ageFromDob(s.dob) < 18;
-  const medicalCaution = (s.conditions?.length ?? 0) > 0 || profile.reducedMobility;
+  const EXERCISE_LIMITING = new Set(['heart_disease', 'spinal_injury', 'joint_replacement', 'herniated_disc', 'osteoporosis']);
+  const medicalCaution = (s.conditions ?? []).some((c: string) => EXERCISE_LIMITING.has(c)) || profile.reducedMobility;
 
   // Weeks since the user joined the gym → progressive-overload phase (spec Section 5).
   const joinIso = (s as { gymJoinDate?: string }).gymJoinDate;

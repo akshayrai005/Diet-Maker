@@ -46,7 +46,10 @@ exerciseRouter.get(
     const goal: BodyGoal = s.bodyGoal ?? goalToBody(profile.goal);
     const currentLevel: FitnessLevel = s.fitnessLevel ?? 'intermediate';
     const under18 = ageFromDob(s.dob) < 18;
-    const medicalCaution = (s.conditions?.length ?? 0) > 0 || profile.reducedMobility;
+    // Only conditions that actually limit exercise trigger medical caution — fatty liver,
+    // constipation, gas etc. are diet conditions, not exercise-limiting ones.
+    const EXERCISE_LIMITING = new Set(['heart_disease', 'spinal_injury', 'joint_replacement', 'herniated_disc', 'osteoporosis']);
+    const medicalCaution = (s.conditions ?? []).some((c: string) => EXERCISE_LIMITING.has(c)) || profile.reducedMobility;
 
     const offset = tzOffsetMin(req);
 
