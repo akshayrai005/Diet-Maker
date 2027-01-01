@@ -117,14 +117,35 @@ const PROGRAMS: Record<string, DayTemplate[][]> = {
 
   // ---- Selectable splits (Push/Pull/Legs, Upper/Lower, Full-body). Core/warm-up/cool-down are
   // appended automatically. body_part → 'muscular', fat_loss → 'fatloss' reuse the programs above. ----
-  'ppl:gym': [[
-    { focus: 'Push (Chest / Shoulders / Triceps)', exercises: [s('Barbell bench press', 4, '8-10'), s('Overhead barbell press', 4, '8-10'), s('Incline dumbbell press', 3, '10-12'), s('Lateral raise', 3, '15'), s('Rope pushdown', 3, '12-15')] },
-    { focus: 'Pull (Back / Biceps)', exercises: [s('Deadlift', 4, '6-8'), s('Lat pulldown', 4, '10-12'), s('Barbell row', 3, '8-10'), s('Cable rear delt row with rope', 3, '15'), s('Barbell curl', 3, '10-12')] },
-    { focus: 'Legs', exercises: [s('Back squat', 4, '8-10'), s('Romanian deadlift', 3, '10'), s('Leg press', 3, '12'), s('Leg curl', 3, '12'), s('Standing calf raise', 4, '15')] },
-    { focus: 'Push (Volume)', exercises: [s('Incline barbell press', 4, '8-10'), s('Dumbbell shoulder press', 3, '10'), s('Cable fly', 3, '15'), s('Lateral raise', 3, '15'), s('Skull crushers', 3, '10')] },
-    { focus: 'Pull (Volume)', exercises: [s('Weighted pull-ups', 4, '8'), s('T-bar row', 3, '10'), s('Seated cable row', 3, '12'), s('Rear-delt fly', 3, '15'), s('EZ-bar curl', 3, '10')] },
-    { focus: 'Legs (Volume)', exercises: [s('Front squat', 4, '8'), s('Hack squat', 3, '12'), s('Walking lunges', 3, '12'), s('Leg extension', 3, '15'), s('Seated calf raise', 4, '20')] },
-  ]],
+  'ppl:gym': [
+    // Block A (weeks 1-4) — Strength focus
+    [
+      { focus: 'Push (Chest / Shoulders / Triceps)', exercises: [s('Barbell bench press', 4, '6-8'), s('Incline dumbbell press', 4, '8-10'), s('Overhead barbell press', 4, '8-10'), s('Lateral raise', 4, '12-15'), s('Cable fly', 3, '12-15'), s('Rope pushdown', 3, '12-15'), s('Skull crushers', 3, '10-12'), s('Dumbbell front raise', 3, '12')] },
+      { focus: 'Pull (Back / Biceps)', exercises: [s('Deadlift', 4, '5-6'), s('Barbell row', 4, '6-8'), s('Lat pulldown', 4, '10-12'), s('Seated cable row', 3, '10-12'), s('Face pull', 3, '15-20'), s('Barbell curl', 3, '10-12'), s('Hammer curl', 3, '10-12'), s('Reverse curl', 3, '12-15')] },
+      { focus: 'Legs & Abs', exercises: [s('Back squat', 4, '6-8'), s('Romanian deadlift', 4, '8-10'), s('Leg press', 3, '10-12'), s('Leg curl', 3, '12'), s('Leg extension', 3, '12-15'), s('Standing calf raise', 4, '15-20'), s('Walking lunges', 3, '12'), s('Hip thrust', 3, '12')] },
+      { focus: 'Push (Volume)', exercises: [s('Incline barbell press', 4, '8-10'), s('Flat dumbbell press', 4, '10-12'), s('Dumbbell shoulder press', 4, '10-12'), s('Cable lateral raise', 3, '15'), s('Pec-deck fly', 3, '12-15'), s('Overhead triceps extension', 3, '12'), s('Close-grip bench press', 3, '10'), s('Cable crossover', 3, '15')] },
+      { focus: 'Pull (Volume)', exercises: [s('Weighted pull-ups', 4, '6-8'), s('T-bar row', 4, '8-10'), s('Single-arm dumbbell row', 3, '10-12'), s('Straight-arm pulldown', 3, '12-15'), s('Rear-delt fly', 3, '15'), s('EZ-bar curl', 3, '10-12'), s('Incline dumbbell curl', 3, '12'), s('Wrist curl', 3, '15-20')] },
+      { focus: 'Legs (Volume)', exercises: [s('Front squat', 4, '8-10'), s('Bulgarian split squat', 3, '10-12'), s('Hack squat', 3, '12'), s('Nordic curl', 3, '8-10'), s('Leg extension', 3, '15'), s('Seated calf raise', 4, '15-20'), s('Glute bridge', 3, '15'), s('Step-ups', 3, '12')] },
+    ],
+    // Block B (weeks 5-8) — Hypertrophy focus
+    [
+      { focus: 'Push (Chest / Shoulders / Triceps)', exercises: [s('Dumbbell bench press', 4, '10-12'), s('Incline cable press', 4, '10-12'), s('Arnold press', 4, '10-12'), s('Cable lateral raise', 4, '15'), s('Chest dips', 3, '10-12'), s('Single-arm pushdown', 3, '12-15'), s('Overhead extension', 3, '12'), s('Svend press', 3, '15')] },
+      { focus: 'Pull (Back / Biceps)', exercises: [s('Pull-ups (weighted)', 4, '8-10'), s('Chest-supported row', 4, '10-12'), s('Wide-grip pulldown', 3, '10-12'), s('Cable pullover', 3, '12-15'), s('Face pull', 3, '15-20'), s('Preacher curl', 3, '10-12'), s('Spider curl', 3, '12'), s('Reverse curl', 3, '15')] },
+      { focus: 'Legs & Abs', exercises: [s('Hack squat', 4, '10-12'), s('Stiff-leg deadlift', 4, '10-12'), s('Leg press', 4, '12-15'), s('Leg curl', 3, '12'), s('Leg extension', 3, '15'), s('Standing calf raise', 4, '15-20'), s('Walking lunges', 3, '12'), s('Hip thrust', 3, '15')] },
+      { focus: 'Push (Volume)', exercises: [s('Machine chest press', 4, '12'), s('Incline dumbbell fly', 3, '12-15'), s('Push press', 4, '8-10'), s('Leaning cable lateral', 3, '15'), s('Cable fly', 3, '15'), s('Diamond push-ups', 3, 'AMRAP'), s('Rope pushdown', 3, '15'), s('Bench dips', 3, '15')] },
+      { focus: 'Pull (Volume)', exercises: [s('Meadows row', 4, '10-12'), s('Cable row (wide grip)', 3, '12'), s('Lat pulldown (underhand)', 3, '12'), s('Back extension', 3, '15'), s('Rear-delt row', 3, '15'), s('Concentration curl', 3, '12'), s('Cable curl', 3, '12'), s("Farmer's carry", 3, '40m')] },
+      { focus: 'Legs (Volume)', exercises: [s('Goblet squat', 4, '12'), s('Single-leg leg press', 3, '12'), s('Romanian deadlift', 3, '12'), s('Curtsy lunges', 3, '12'), s('Seated leg curl', 3, '15'), s('Calf raise (seated)', 4, '20'), s('Step-ups', 3, '15'), s('Glute bridge march', 3, '12')] },
+    ],
+    // Block C (weeks 9-12) — Peak / Strength-Hypertrophy
+    [
+      { focus: 'Push (Chest / Shoulders / Triceps)', exercises: [s('Barbell bench press', 5, '5-6'), s('Incline dumbbell press', 4, '8-10'), s('Push press', 4, '6-8'), s('Lateral raise', 4, '12-15'), s('Weighted dips', 3, '8-10'), s('Cable overhead extension', 3, '12'), s('JM press', 3, '10'), s('Cable crossover', 3, '15')] },
+      { focus: 'Pull (Back / Biceps)', exercises: [s('Rack pulls', 4, '5-6'), s('Weighted pull-ups', 4, '6-8'), s('Barbell row', 4, '6-8'), s('Seated cable row', 3, '10'), s('Face pull', 3, '15-20'), s('Barbell curl', 4, '8-10'), s('Rope hammer curl', 3, '12'), s('Plate pinch hold', 3, '30s')] },
+      { focus: 'Legs & Abs', exercises: [s('Back squat', 5, '5-6'), s('Deadlift', 4, '5'), s('Leg press', 4, '10'), s('Nordic curl', 3, '8'), s('Leg extension', 3, '12'), s('Standing calf raise', 4, '15'), s('Bulgarian split squat', 3, '10'), s('Hip thrust', 4, '10')] },
+      { focus: 'Push (Volume)', exercises: [s('Flat dumbbell press', 4, '10'), s('Decline barbell press', 4, '8-10'), s('Machine shoulder press', 4, '10'), s('Cable lateral raise', 3, '15'), s('Pec-deck fly', 3, '15'), s('Skull crushers', 3, '10'), s('Single-arm pushdown', 3, '15'), s('Incline dumbbell fly', 3, '12')] },
+      { focus: 'Pull (Volume)', exercises: [s('T-bar row', 4, '8-10'), s('Lat pulldown (close grip)', 4, '10'), s('Single-arm dumbbell row', 3, '12'), s('Straight-arm pulldown', 3, '15'), s('Reverse pec-deck', 3, '15'), s('EZ-bar curl', 3, '10'), s('Zottman curl', 3, '12'), s('Reverse wrist curl', 3, '20')] },
+      { focus: 'Legs (Volume)', exercises: [s('Front squat', 4, '8'), s('Trap-bar deadlift', 4, '6'), s('Walking lunges', 3, '12'), s('Leg curl', 3, '12'), s('Leg extension', 3, '15'), s('Seated calf raise', 4, '20'), s('Ab wheel rollout', 3, '12'), s('Glute bridge', 3, '15')] },
+    ],
+  ],
   'ppl:home': [[
     { focus: 'Push (Chest / Shoulders / Triceps)', exercises: [s('Push-ups', 4, '15-20'), s('Pike push-ups', 3, '10'), s('Diamond push-ups', 3, '12'), s('Chair dips', 3, '15')] },
     { focus: 'Pull (Back / Biceps)', exercises: [s('Backpack rows', 4, '12'), s('Inverted row with straps', 3, '12'), s('Superman', 3, '15'), s('Backpack curls', 3, '15')] },
@@ -160,8 +181,9 @@ const PROGRAMS: Record<string, DayTemplate[][]> = {
 };
 
 const REST_DAY: ExerciseItem[] = [
-  c('Walking on incline treadmill', 1, '20-30 min'),
+  c('Active recovery walk (aim 8000-10000 steps)', 1, '30-45 min'),
   m("World's greatest stretch", 1, '10 min'),
+  m('Foam rolling (full body)', 1, '10 min'),
 ];
 
 const DISCLAIMER =
@@ -261,8 +283,8 @@ const LEVEL_MAX_EXERCISES: Record<FitnessLevel, number> = {
   advanced: Number.POSITIVE_INFINITY,
 };
 
-/** Every day's main block is padded to this many exercises, so the user can pick any ~5 to do. */
-const TARGET_MAIN_EXERCISES = 9;
+/** Every day's main block is padded to this many exercises for variety. */
+const TARGET_MAIN_EXERCISES = 10;
 
 /**
  * Extra exercises per muscle bucket, used to pad a short day up to TARGET_MAIN_EXERCISES. All are
@@ -896,23 +918,19 @@ function cooldownFor(focus: string): ExerciseItem[] {
   return [w('Full-body forward fold + child’s pose', '2 × 30s'), w('Standing quad stretch', '2 × 30s'), breathe];
 }
 
-/** A cardio/conditioning element - steady-state by default; HIIT only for hard/beast & no medical caution. */
+/** Post-workout cardio — incline treadmill walk for fat burn by default; HIIT for hard/beast. */
 function cardioFor(intensity: IntensityPreference, medicalCaution?: boolean): ExerciseItem {
   const allowHiit = !medicalCaution && (intensity === 'hard' || intensity === 'beast');
   if (allowHiit) {
-    return { name: 'HIIT conditioning (e.g. 30s hard / 90s easy)', sets: 1, reps: '6 rounds', type: 'cardio', cue: 'keep form clean; stop if dizzy or in pain', muscleGroup: 'full body', equipment: 'bodyweight' };
+    return { name: 'HIIT conditioning (30s sprint / 90s walk)', sets: 1, reps: '8 rounds (~16 min)', type: 'cardio', cue: 'keep form clean; stop if dizzy or in pain', muscleGroup: 'full body', equipment: 'bodyweight' };
   }
-  return { name: 'Steady-state cardio (stationary bike walk)', sets: 1, reps: '15-20 min', type: 'cardio', cue: 'a pace you can hold a conversation at', muscleGroup: 'full body', equipment: 'bodyweight' };
+  return { name: 'Incline treadmill walk (10-15% incline, 5-6 km/h)', sets: 1, reps: '15-20 min', type: 'cardio', cue: 'burns fat without eating into muscle recovery — walk at a pace where you can still talk', muscleGroup: 'full body', equipment: 'bodyweight' };
 }
 
 /**
- * One no-equipment abs exercise, done EVERY single day (training or rest) at 3 sets - by explicit
- * user request, not the level-scaled multi-move block this used to be. Rotates through a small pool
- * so it isn't the exact same move every day, keyed off dayIndex so it's still deterministic.
- * ALSO rotates with the 4-week mesocycle block (same reason main lifts do: muscles adapt to a
- * fixed movement and stop getting stimulus if it never changes) - block shifts which slice of the
- * pool the week draws from, so the same weekday gets a different move once the block advances.
- * `gentle` (medical caution / reduced mobility) swaps in a back-friendly pool and drops to 2 sets.
+ * Abs exercises done every OTHER day (days 0, 2, 4, 6) to allow recovery. On abs days, picks 2-3
+ * exercises from the pool for a proper finisher. Rotates with mesocycle block so exercises change
+ * every 4 weeks. `gentle` swaps in a back-friendly pool and drops to 2 sets.
  */
 const DAILY_ABS_POOL: ExerciseItem[] = [
   { name: 'Plank', sets: 3, reps: '45s', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
@@ -933,11 +951,17 @@ const GENTLE_DAILY_ABS_POOL: ExerciseItem[] = [
   { name: 'Glute bridge', sets: 2, reps: '12', type: 'strength', muscleGroup: 'core', equipment: 'bodyweight' },
 ];
 function dailyAbsFor(dayIndex: number, gentle: boolean, block = 0): ExerciseItem[] {
+  // Abs every OTHER day (0, 2, 4, 6) — muscles need 48h recovery
+  if (dayIndex % 2 !== 0) return [];
   const pool = gentle ? GENTLE_DAILY_ABS_POOL : DAILY_ABS_POOL;
-  // Offset by block * 7 so the whole week's picks shift once the mesocycle block advances, instead
-  // of the same weekday landing on the same move forever.
-  const idx = (dayIndex + block * 7) % pool.length;
-  return [{ ...pool[idx]! }];
+  const offset = block * 7;
+  const count = gentle ? 2 : 3;
+  const items: ExerciseItem[] = [];
+  for (let i = 0; i < count; i++) {
+    const idx = (dayIndex + offset + i) % pool.length;
+    items.push({ ...pool[idx]! });
+  }
+  return items;
 }
 
 /**
@@ -950,8 +974,8 @@ function dailyAbsFor(dayIndex: number, gentle: boolean, block = 0): ExerciseItem
 /** MAIN lifts per training day (user-set: beginner 5, intermediate 6-7, advanced 7-9). Abs (1) + cardio (1) come on top. */
 const LEVEL_TOTAL_WORKING: Record<FitnessLevel, number> = {
   beginner: 5,
-  intermediate: 6,
-  advanced: 8,
+  intermediate: 8,
+  advanced: 10,
 };
 
 /**
@@ -1000,9 +1024,8 @@ function capWorkingExercises(
    * core/cardio ride along as their own small addition instead of competing for it. */
   dedicatedMuscleDay = false,
 ): { main: ExerciseItem[]; core: ExerciseItem[]; cardio: ExerciseItem } {
-  const cardioSlots = 1;
-  const coreSlots = Math.min(core.length, 1); // one abs move a day - the rest of the budget goes to the main lifts
-  const mainSlots = Math.max(1, budget); // budget is the number of MAIN lifts; core + cardio ride along on top
+  const coreSlots = Math.min(core.length, 3); // 2-3 abs exercises on abs days, 0 on off days
+  const mainSlots = Math.max(1, budget);
   return { main: selectDiverse(main, mainSlots), core: core.slice(0, coreSlots), cardio };
 }
 
