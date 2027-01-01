@@ -114,13 +114,16 @@ bodyRouter.get(
       waistCm: s.targetWaistCm ?? 76,
       chestCm: s.targetChestCm ?? 112,
       armCm: s.targetArmCm ?? 38,
-      forearmCm: s.targetForearmCm ?? 28,
+      // A forearm realistically gains ~6 cm in a year; the saved goal (28) is capped to that.
+      forearmCm: Math.min(s.targetForearmCm ?? 28, current.forearmCm + 6),
       shoulderCm: Math.round((s.targetChestCm ?? 112) * 1.2),
       thighCm: s.targetThighCm ?? 54,
       neckCm: current.neckCm + 2,
     };
 
     const timeframeWeeks = s.targetTimeframeWeeks ?? 52;
+    // After the cut you add lean muscle: the 12-month weight ends above the cut weight, not below it.
+    const LEAN_GAIN_KG = 4;
     const milestones = [
       { label: 'Now', weeks: 0 },
       { label: '1 Month', weeks: 4 },
@@ -160,7 +163,7 @@ bodyRouter.get(
         const bulkT = (w - cutEndWeek) / (bulkEndWeek - cutEndWeek);
         return {
           ...m,
-          weightKg: lerp(target.weightKg, target.weightKg + 1, bulkT),
+          weightKg: lerp(target.weightKg, target.weightKg + 3, bulkT),
           bodyFatPct: lerp(target.bodyFatPct * 1.3, target.bodyFatPct + 1, bulkT),
           waistCm: lerp(target.waistCm + 4, target.waistCm + 2, bulkT),
           chestCm: lerp(current.chestCm + 6, target.chestCm - 2, bulkT),
@@ -175,7 +178,7 @@ bodyRouter.get(
         const refT = Math.min(1, (w - bulkEndWeek) / (52 - bulkEndWeek));
         return {
           ...m,
-          weightKg: lerp(target.weightKg + 1, target.weightKg, refT),
+          weightKg: lerp(target.weightKg + 3, target.weightKg + LEAN_GAIN_KG, refT),
           bodyFatPct: lerp(target.bodyFatPct + 1, target.bodyFatPct, refT),
           waistCm: lerp(target.waistCm + 2, target.waistCm, refT),
           chestCm: lerp(target.chestCm - 2, target.chestCm, refT),
@@ -186,6 +189,15 @@ bodyRouter.get(
           phase: 'Refinement — sculpt details',
         };
       }
+    });
+
+    const shoulderLabel = (w: number) =>
+      w <= 4 ? 'Narrow' : w <= 13 ? 'Getting wider' : w <= 26 ? 'V-taper visible' : w <= 39 ? 'Strong V-taper' : 'Broad V-shape';
+    const absLabel = (bf: number) =>
+      bf >= 18.5 ? 'Hidden under fat' : bf >= 15.5 ? 'Faint upper abs' : bf >= 12.6 ? '4-pack visible' : 'Full 6-pack';
+    const timelineOut = timeline.map((m) => {
+      const { shoulderCm: _sh, ...rest } = m as typeof m & { shoulderCm?: number };
+      return { ...rest, shoulders: shoulderLabel(m.weeks), abs: absLabel(m.bodyFatPct) };
     });
 
     // What people will notice
@@ -212,9 +224,10 @@ bodyRouter.get(
 
     res.json({
       firstName: user?.firstName ?? 'Champ',
-      current,
-      target,
-      timeline,
+      current: (({ shoulderCm: _c, ...r }) => r)(current),
+      // weightKg = where you end after 12 months (lean); cutWeightKg = your saved goal weight at the end of the cut.
+      target: (({ shoulderCm: _t, neckCm: _n, ...r }) => ({ ...r, weightKg: target.weightKg + LEAN_GAIN_KG, cutWeightKg: target.weightKg }))(target),
+      timeline: timelineOut,
       reactions,
       loggedProgress: loggedData,
       phases: [

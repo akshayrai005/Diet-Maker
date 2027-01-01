@@ -150,7 +150,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
             Text("Current vs Target", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
             val kpiColors = listOf(Color(0xFFE91E63), Color(0xFFF57C00), Color(0xFF3949AB), Color(0xFF00897B), Color(0xFF8E24AA), Color(0xFF43A047))
             val metrics = listOf(
-                Triple("Weight", current["weightKg"], target["weightKg"]),
+                Triple("Weight (lean, 12 mo)", current["weightKg"], target["weightKg"]),
                 Triple("Body Fat %", current["bodyFatPct"], target["bodyFatPct"]),
                 Triple("Waist cm", current["waistCm"], target["waistCm"]),
                 Triple("Chest cm", current["chestCm"], target["chestCm"]),
@@ -230,9 +230,9 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                 elevation = CardDefaults.cardElevation(6.dp),
                 colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
             ) {
-                Column(Modifier.padding(Spacing.sm)) {
-                    val headers = listOf("", "Weight", "Fat%", "Waist", "Chest", "Arms")
-                    val headerColors = listOf(Color.Transparent, KaizenCoral, NutritionColor, HydrationColor, MovementColor, KaizenLavender)
+                Column(Modifier.padding(Spacing.sm).horizontalScroll(rememberScrollState())) {
+                    val headers = listOf("", "Weight", "Fat%", "Waist", "Chest", "Arms", "Forearm")
+                    val headerColors = listOf(Color.Transparent, KaizenCoral, NutritionColor, HydrationColor, MovementColor, KaizenLavender, Color(0xFF00897B))
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         headers.forEachIndexed { i, h ->
                             val w = if (i == 0) 72.dp else 54.dp
@@ -255,6 +255,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                         val waist = m["waistCm"]?.jsonPrimitive?.doubleOrNull
                         val chest = m["chestCm"]?.jsonPrimitive?.doubleOrNull
                         val arm = m["armCm"]?.jsonPrimitive?.doubleOrNull
+                        val forearm = m["forearmCm"]?.jsonPrimitive?.doubleOrNull
                         val phase = m["phase"]?.jsonPrimitive?.contentOrNull ?: ""
                         Row(
                             Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -266,6 +267,36 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                             Text(waist?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
                             Text(chest?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
                             Text(arm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(forearm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                        }
+                        HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.1f))
+                    }
+                }
+            }
+        }
+
+        // How you'll look: shoulders + abs by month (words, not invented numbers)
+        if (timeline != null && timeline.isNotEmpty()) {
+            Text("How You'll Look", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = shape,
+                elevation = CardDefaults.cardElevation(6.dp),
+                colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
+            ) {
+                Column(Modifier.padding(Spacing.md)) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                        Text("", modifier = Modifier.weight(0.8f))
+                        Text("Shoulders", modifier = Modifier.weight(1.2f), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MovementColor)
+                        Text("Abs", modifier = Modifier.weight(1.2f), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = KaizenCoral)
+                    }
+                    HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.2f))
+                    timeline.forEach { milestone ->
+                        val m = milestone.jsonObject
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(m["label"]?.jsonPrimitive?.contentOrNull ?: "", modifier = Modifier.weight(0.8f), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tokens.primaryText)
+                            Text(m["shoulders"]?.jsonPrimitive?.contentOrNull ?: "-", modifier = Modifier.weight(1.2f), fontSize = 12.sp, color = tokens.primaryText)
+                            Text(m["abs"]?.jsonPrimitive?.contentOrNull ?: "-", modifier = Modifier.weight(1.2f), fontSize = 12.sp, color = tokens.primaryText)
                         }
                         HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.1f))
                     }
