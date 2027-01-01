@@ -74,7 +74,7 @@ class ReactViewModel @Inject constructor(private val repo: AppRepository) : View
 private fun SituationBody(s: Situation) {
     Text("${s.emoji} ${s.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
     Text(
-        s.formula.split(" / ").mapIndexed { i, part -> "${i + 1}. $part" }.joinToString("\n"),
+        s.formula.split(" / ").mapIndexed { i, part -> "${i + 1}. ${part.replaceFirstChar { c -> c.uppercase() }}" }.joinToString("\n"),
         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = ReactIndigo,
     )
     Text("Say it like this:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
