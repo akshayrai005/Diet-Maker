@@ -105,11 +105,12 @@ fun HealthScienceScreen(modifier: Modifier = Modifier, vm: HealthScienceViewMode
                     item {
                         FoodScienceTable(
                             foods = vm.steamedFoods,
-                            columns = listOf("Food", "Kcal", "Protein", "Fiber", "Body Effect"),
-                            keys = listOf("name", "per100g.kcal", "per100g.proteinG", "per100g.fiberG", "bodyEffect"),
+                            columns = listOf("Food", "Kcal", "Protein g", "Carbs g", "Fat g", "Fibre g"),
+                            keys = listOf("name", "perHundredG.kcal", "perHundredG.protein", "perHundredG.carb", "perHundredG.fat", "perHundredG.fiber"),
                             headerColor = Color(0xFF2E7D32),
                         )
                     }
+                    item { EffectList("What each food does in your body", vm.steamedFoods, Color(0xFF2E7D32)) }
                 }
 
                 // Millets
@@ -119,11 +120,12 @@ fun HealthScienceScreen(modifier: Modifier = Modifier, vm: HealthScienceViewMode
                     item {
                         FoodScienceTable(
                             foods = vm.millets,
-                            columns = listOf("Millet", "Kcal", "Protein", "Iron", "GI", "Effect"),
-                            keys = listOf("name", "per100g.kcal", "per100g.proteinG", "per100g.ironMg", "glycemicIndex", "bodyEffect"),
+                            columns = listOf("Millet", "Kcal", "Protein g", "Fibre g", "Iron mg", "GI"),
+                            keys = listOf("name", "perHundredG.kcal", "perHundredG.protein", "perHundredG.fiber", "perHundredG.iron", "glycemicIndex"),
                             headerColor = Color(0xFFE65100),
                         )
                     }
+                    item { EffectList("What each millet does in your body", vm.millets, Color(0xFFE65100)) }
                 }
 
                 // Protein Sources
@@ -166,7 +168,35 @@ private fun FoodScienceTable(foods: List<JsonObject>, columns: List<String>, key
             }
         }
     }
-    BorderedTable(headers = columns, rows = rows, weights = List(columns.size) { 1f })
+    BorderedTable(
+        headers = columns, rows = rows,
+        weights = List(columns.size) { if (it == 0) 2.3f else 1f },
+        accent = headerColor,
+        centeredColumns = (1 until columns.size).toSet(),
+    )
+}
+
+/** The long "why it helps" text, as full-width cards under the numbers so the table stays readable. */
+@Composable
+private fun EffectList(title: String, foods: List<JsonObject>, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = color)
+        foods.forEach { f ->
+            val name = f["name"]?.jsonPrimitive?.content ?: return@forEach
+            val effect = f["bodyEffect"]?.jsonPrimitive?.content ?: return@forEach
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.07f).compositeOver(MaterialTheme.colorScheme.surface)),
+                elevation = CardDefaults.cardElevation(2.dp),
+            ) {
+                Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(effect, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -181,7 +211,8 @@ private fun ProteinSourceCard(source: JsonObject) {
     val gutSafe = source["gutSafe"]?.jsonPrimitive?.content?.toBooleanStrictOrNull() ?: true
     val per100g = source["per100g"]?.jsonObject
     val kcal = per100g?.get("kcal")?.jsonPrimitive?.content ?: "?"
-    val protein = per100g?.get("proteinG")?.jsonPrimitive?.content ?: "?"
+    val protein = per100g?.get("protein")?.jsonPrimitive?.content ?: "?"
+    val fibre = per100g?.get("fiber")?.jsonPrimitive?.content ?: "0"
 
     val safetyColor = if (liverSafe && gutSafe) BrandGreen else BrandAmber
 
@@ -197,7 +228,7 @@ private fun ProteinSourceCard(source: JsonObject) {
                     Text("💪", fontSize = 22.sp)
                     Column {
                         Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
-                        Text("$kcal kcal · ${protein}g protein · PDCAAS: $aminoScore", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("$kcal kcal · ${protein} g protein · ${fibre} g fibre · PDCAAS: $aminoScore", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

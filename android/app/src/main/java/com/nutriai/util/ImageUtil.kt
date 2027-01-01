@@ -3,7 +3,10 @@ package com.nutriai.util
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.content.ContentValues
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import android.util.Base64
 import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
@@ -79,14 +82,49 @@ object ImageUtil {
         val name = "${java.util.UUID.randomUUID()}.jpg"
         return try {
             File(progressPhotoDir(context), name).outputStream().use { it.write(bytes) }
+            mirrorToGallery(context, name, bytes)
             name
         } catch (_: Exception) {
             null
         }
     }
 
+    /**
+     * Puts a copy in the phone's own "Pictures/Kaizen" folder so the user can see, back up or delete
+     * their progress photos from the Gallery / Files app. Android 10+ only (no permission needed there);
+     * the private copy above stays the one the Before/After view reads, so removing the gallery copy
+     * never breaks a comparison.
+     */
+    private fun mirrorToGallery(context: Context, name: String, bytes: ByteArray) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        runCatching {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Kaizen")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return
+            resolver.openOutputStream(uri)?.use { it.write(bytes) }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        }
+    }
+
+    private fun deleteGalleryCopy(context: Context, name: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        runCatching {
+            context.contentResolver.delete(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                "${MediaStore.Images.Media.DISPLAY_NAME} = ? AND ${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?",
+                arrayOf(name, "Pictures/Kaizen%"),
+            )
+        }
+    }
+
     /** Removes the on-device image for a localRef. No-op if it isn't present. */
     fun deleteProgressPhoto(context: Context, localRef: String) {
         runCatching { progressPhotoFile(context, localRef).delete() }
+        deleteGalleryCopy(context, localRef)
     }
 }

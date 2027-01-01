@@ -302,6 +302,7 @@ private fun DayDetailPanel(detail: DayDetail) {
 
         // Food log
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = Sharp,
             elevation = CardDefaults.cardElevation(2.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -339,6 +340,7 @@ private fun DayDetailPanel(detail: DayDetail) {
 
         // Exercise log
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = Sharp,
             elevation = CardDefaults.cardElevation(2.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

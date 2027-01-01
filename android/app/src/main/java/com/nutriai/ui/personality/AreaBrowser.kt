@@ -1,5 +1,7 @@
 package com.nutriai.ui.personality
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,8 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -79,7 +86,23 @@ fun AreaCard(a: AreaInfo, vm: AreaViewModel, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("${a.emoji} ${a.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(if (open) "Hide" else (list?.let { "${it.size} ways" } ?: "See all ways"), style = MaterialTheme.typography.labelMedium, color = a.color, fontWeight = FontWeight.Bold)
+                // A real button: filled, raised, with an arrow, in the card's own colour.
+                val onButton = if (a.color.luminance() > 0.5f) Color(0xFF3A2A00) else Color.White
+                Row(
+                    Modifier
+                        .shadow(4.dp, RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50))
+                        .background(Brush.verticalGradient(listOf(a.color.copy(alpha = 0.85f), a.color)))
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        if (open) "Hide" else (list?.let { "View all ${it.size}" } ?: "See all ways"),
+                        fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = onButton,
+                    )
+                    Text(if (open) "\u25B4" else "\u203A", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = onButton)
+                }
             }
             Text(a.blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (open) {

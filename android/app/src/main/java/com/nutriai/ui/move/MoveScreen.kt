@@ -431,6 +431,8 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
     val today = plan?.days?.firstOrNull { it.label?.startsWith("Today") == true } ?: plan?.days?.firstOrNull { !it.rest }
     var selectedIdx by remember(plan) { mutableStateOf<Int?>(null) }
     val shownDay = selectedIdx?.let { i -> plan?.days?.getOrNull(i) } ?: today
+    // Tomorrow is auto-assigned from the same server plan; the trainer's own picks still win when there are any.
+    val tomorrowDay = plan?.days?.firstOrNull { it.label?.startsWith("Tomorrow") == true }
 
     var logTarget by remember { mutableStateOf<ExerciseItem?>(null) }
     var swapTarget by remember { mutableStateOf<ExerciseItem?>(null) }
@@ -441,6 +443,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
     var showTomorrow by remember { mutableStateOf(false) }
     // What the page is showing: today's session (log it) or tomorrow's plan (add / remove only).
     val sessionPicks = if (showTomorrow) tomorrowPicks else todayPicks
+    val sessionDay = if (showTomorrow) tomorrowDay else shownDay
     var showPicker by remember { mutableStateOf(false) }
     val focusVm: FocusViewModel = hiltViewModel()
     val focusReport by focusVm.report.collectAsStateWithLifecycle()
@@ -586,7 +589,10 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 listOf("Today" to false, "Tomorrow" to true).forEach { (label, isTomorrow) ->
                     val on = showTomorrow == isTomorrow
                     val count = when {
-                        isTomorrow -> tomorrowPicks.size
+                        isTomorrow -> if (tomorrowPicks.isNotEmpty()) tomorrowPicks.size else tomorrowDay?.let {
+                            it.warmup.orEmpty().size + it.exercises.orEmpty().size + it.core.orEmpty().size +
+                                (if (it.cardio != null) 1 else 0) + it.cooldown.orEmpty().size
+                        } ?: 0
                         todayPicks.isNotEmpty() -> todayPicks.size
                         else -> shownDay?.let {
                             it.warmup.orEmpty().size + it.exercises.orEmpty().size + it.core.orEmpty().size +
@@ -630,12 +636,12 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
         }
         // Auto-fill from server plan when user hasn't manually picked exercises yet.
         val manualPicked = sessionPicks.mapNotNull { n -> ExerciseCatalog.entries.firstOrNull { it.item.name == n }?.item }
-        val warmupExercises = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.warmup.orEmpty() else emptyList()
-        val cooldownExercises = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.cooldown.orEmpty() else emptyList()
-        val cardioExercise = if (manualPicked.isEmpty() && !showTomorrow) shownDay?.cardio else null
-        val autoPlan = if (manualPicked.isEmpty() && !showTomorrow) {
-            val todayExercises = shownDay?.exercises.orEmpty()
-            val coreExercises = shownDay?.core.orEmpty()
+        val warmupExercises = if (manualPicked.isEmpty()) sessionDay?.warmup.orEmpty() else emptyList()
+        val cooldownExercises = if (manualPicked.isEmpty()) sessionDay?.cooldown.orEmpty() else emptyList()
+        val cardioExercise = if (manualPicked.isEmpty()) sessionDay?.cardio else null
+        val autoPlan = if (manualPicked.isEmpty()) {
+            val todayExercises = sessionDay?.exercises.orEmpty()
+            val coreExercises = sessionDay?.core.orEmpty()
             val allExercises = todayExercises + coreExercises + listOfNotNull(cardioExercise)
             allExercises.ifEmpty { null }
         } else null
@@ -653,8 +659,8 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                     Row(Modifier.padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("🤖", fontSize = 18.sp)
                         Column(Modifier.weight(1f)) {
-                            Text("AI-assigned · ${shownDay?.focus ?: "Today"}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
-                            Text("Tap any exercise to log it, or 🔄 to swap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("AI-assigned · ${sessionDay?.focus ?: if (showTomorrow) "Tomorrow" else "Today"}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold)
+                            Text(if (showTomorrow) "Planned for tomorrow. Add your own with ＋ Add and these make way for them." else "Tap any exercise to log it, or 🔄 to swap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -676,7 +682,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 }
             }
             items(warmupExercises.size) { i ->
-                ExerciseGridCard(ex = warmupExercises[i], onClick = { logTarget = warmupExercises[i] }, done = warmupExercises[i].name.lowercase().trim() in state.todayLoggedNames)
+                ExerciseGridCard(ex = warmupExercises[i], onClick = { if (!showTomorrow) logTarget = warmupExercises[i] }, done = warmupExercises[i].name.lowercase().trim() in state.todayLoggedNames)
             }
         }
 
@@ -700,7 +706,10 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
         items(slotCount) { i ->
             val ex = picked.getOrNull(i)
             if (ex != null) {
-                if (showTomorrow) {
+                if (showTomorrow && isAutoFilled) {
+                    // Auto-assigned tomorrow: view only. Logging is for today's session.
+                    ExerciseGridCard(ex = ex, onClick = {})
+                } else if (showTomorrow) {
                     ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, onRemove = { SessionStore.removePick(ctx, ex.name, tomorrow = true) }, onSwap = { swapTarget = ex })
                 } else {
                     ExerciseGridCard(ex = ex, onClick = { logTarget = ex }, done = ex.name.lowercase().trim() in state.todayLoggedNames, onSwap = { swapTarget = ex })
@@ -735,7 +744,7 @@ private fun ExerciseTab(modifier: Modifier = Modifier, viewModel: MoveViewModel 
                 }
             }
             items(cooldownExercises.size) { i ->
-                ExerciseGridCard(ex = cooldownExercises[i], onClick = { logTarget = cooldownExercises[i] }, done = cooldownExercises[i].name.lowercase().trim() in state.todayLoggedNames)
+                ExerciseGridCard(ex = cooldownExercises[i], onClick = { if (!showTomorrow) logTarget = cooldownExercises[i] }, done = cooldownExercises[i].name.lowercase().trim() in state.todayLoggedNames)
             }
         }
     }

@@ -188,6 +188,7 @@ fun WellnessScreen(modifier: Modifier = Modifier, viewModel: WellnessViewModel =
                 if (show) {
                     item {
                         Card(
+                            modifier = Modifier.fillMaxWidth(),
                             shape = Sharp,
                             elevation = CardDefaults.cardElevation(2.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -276,7 +277,7 @@ private fun MindItemCard(
         shape = Sharp,
         elevation = CardDefaults.cardElevation(2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = modifier.let { m -> if (onClick != null) m.clickable(onClick = onClick) else m },
+        modifier = modifier.fillMaxWidth().let { m -> if (onClick != null) m.clickable(onClick = onClick) else m },
     ) {
         Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text("$emoji $title", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
@@ -437,6 +438,7 @@ fun MeditationSession(med: Meditation, onClose: () -> Unit) {
 
         if (pattern != null) {
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = Sharp,
                 elevation = CardDefaults.cardElevation(2.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -480,6 +482,7 @@ fun MeditationSession(med: Meditation, onClose: () -> Unit) {
         }
 
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = Sharp,
             elevation = CardDefaults.cardElevation(2.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

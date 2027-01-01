@@ -66,6 +66,9 @@ data class BodyUiState(
     val currentPhoto: Uri? = null,
     val assessment: BodyAssessment? = null,
     val error: String? = null,
+    val savedToProgress: Boolean = false,
+    val savingToProgress: Boolean = false,
+    val toast: String? = null,
 )
 
 @HiltViewModel
@@ -83,7 +86,28 @@ class BodyViewModel @Inject constructor(
 
     /** Selects a photo for analysis. The image is NOT saved anywhere on the device. */
     fun onPhoto(uri: Uri) {
-        _state.value = _state.value.copy(currentPhoto = uri, assessment = null, error = null)
+        _state.value = _state.value.copy(currentPhoto = uri, assessment = null, error = null, savedToProgress = false, toast = null)
+    }
+
+    /** Adds the picked photo to the progress gallery (dated, comparable later). Only when the user taps it. */
+    fun saveToProgress() {
+        val uri = _state.value.currentPhoto ?: return
+        if (_state.value.savedToProgress || _state.value.savingToProgress) return
+        _state.value = _state.value.copy(savingToProgress = true, toast = null)
+        viewModelScope.launch {
+            val ref = withContext(Dispatchers.IO) { ImageUtil.saveProgressPhoto(context, uri) }
+            if (ref == null) {
+                _state.value = _state.value.copy(savingToProgress = false, toast = "Couldn't save that photo")
+                return@launch
+            }
+            val r = repository.addBodyPhoto(ref, "From body check")
+            if (r.isSuccess) {
+                _state.value = _state.value.copy(savingToProgress = false, savedToProgress = true, toast = "Saved to Progress photos")
+            } else {
+                withContext(Dispatchers.IO) { ImageUtil.deleteProgressPhoto(context, ref) }
+                _state.value = _state.value.copy(savingToProgress = false, toast = "Couldn't save - try again")
+            }
+        }
     }
 
     fun analyze() {
@@ -183,9 +207,23 @@ fun BodyScreen(modifier: Modifier = Modifier, viewModel: BodyViewModel = hiltVie
                             enabled = !state.analyzing,
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        Spacer(Modifier.height(Spacing.sm))
+                        com.nutriai.ui.components.SecondaryButton(
+                            text = when {
+                                state.savedToProgress -> "✅ Saved to Progress photos"
+                                state.savingToProgress -> "Saving…"
+                                else -> "📁 Save to Progress photos (compare later)"
+                            },
+                            onClick = { viewModel.saveToProgress() },
+                            enabled = !state.savedToProgress && !state.savingToProgress,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        state.toast?.let {
+                            Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = Spacing.xs))
+                        }
                         Spacer(Modifier.height(Spacing.xs))
                         Text(
-                            "🔒 Not saved anywhere. The photo is used only for this analysis and then discarded - it only leaves your phone when you tap Analyze.",
+                            "🔒 Analyze sends the photo for this check only and it is not kept. Tap Save to keep it in a \"Kaizen\" folder on your phone (Pictures › Kaizen) for Before/After - you can delete it any time from Progress photos or your Gallery.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
