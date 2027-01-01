@@ -3,6 +3,7 @@ package com.nutriai.ui.move
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.nutriai.ui.components.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -98,9 +99,9 @@ fun VideoLibraryScreen() {
         Text("Watch form demonstrations for every exercise", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             groups.forEachIndexed { i, g ->
-                FilterChip(selected = selectedGroup == i, onClick = { selectedGroup = i }, label = { Text(g, style = MaterialTheme.typography.labelSmall) })
+                FilterChip(selected = selectedGroup == i, onClick = { selectedGroup = i }, label = { Text(g, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) })
             }
         }
         Spacer(Modifier.height(12.dp))
