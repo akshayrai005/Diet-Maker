@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler';
 import { requireAuth, type AuthedRequest } from '../../middleware/auth';
+import { HttpError } from '../../middleware/error';
 import { logBodyMetric, getBodyMetrics, deleteBodyMetric, addPhoto, listPhotos, deletePhoto, getBodyProjection } from './body.service';
 
 export const bodyRouter = Router();
@@ -79,6 +80,150 @@ bodyRouter.get(
   requireAuth,
   asyncHandler(async (req: AuthedRequest, res) => {
     res.json(await getBodyProjection(req.user!.id));
+  }),
+);
+
+/** Full transformation timeline with all body metrics projected from current → target. */
+bodyRouter.get(
+  '/body/transformation',
+  requireAuth,
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const { prisma } = await import('../../lib/prisma');
+    const { decryptJson } = await import('../../lib/crypto');
+    const { computeAndSaveForUser } = await import('../nutrition/calc.service');
+    const profile = await prisma.profile.findUnique({ where: { userId: req.user!.id } });
+    if (!profile?.sensitiveEnc) throw new HttpError(400, 'Complete your profile first');
+    const s = decryptJson<any>(profile.sensitiveEnc);
+    const calc = await computeAndSaveForUser(req.user!.id);
+    const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { firstName: true } });
+
+    const current = {
+      weightKg: s.currentWeightKg ?? 76,
+      bodyFatPct: calc.bodyFatEstimate ?? 20,
+      waistCm: s.waistCm ?? 90,
+      chestCm: s.chestCm ?? 94,
+      armCm: s.armCm ?? 29,
+      forearmCm: s.forearmCm ?? 19,
+      shoulderCm: (s.shoulderCm ?? Math.round((s.chestCm ?? 94) * 1.18)),
+      thighCm: s.thighCm ?? 54,
+      neckCm: s.neckCm ?? 35,
+    };
+    const target = {
+      weightKg: s.targetWeightKg ?? 70,
+      bodyFatPct: s.targetBodyFatPct ?? 12,
+      waistCm: s.targetWaistCm ?? 76,
+      chestCm: s.targetChestCm ?? 112,
+      armCm: s.targetArmCm ?? 38,
+      forearmCm: s.targetForearmCm ?? 28,
+      shoulderCm: Math.round((s.targetChestCm ?? 112) * 1.2),
+      thighCm: s.targetThighCm ?? 54,
+      neckCm: current.neckCm + 2,
+    };
+
+    const timeframeWeeks = s.targetTimeframeWeeks ?? 52;
+    const milestones = [
+      { label: 'Now', weeks: 0 },
+      { label: '1 Month', weeks: 4 },
+      { label: '3 Months', weeks: 13 },
+      { label: '6 Months', weeks: 26 },
+      { label: '9 Months', weeks: 39 },
+      { label: '12 Months', weeks: 52 },
+    ];
+
+    // Phase logic: cut first (months 1-4), then lean bulk (5-8), then refine (9-12)
+    const cutEndWeek = Math.min(timeframeWeeks, 17);
+    const bulkEndWeek = Math.min(52, cutEndWeek + 17);
+
+    function lerp(from: number, to: number, t: number) { return Math.round((from + (to - from) * t) * 10) / 10; }
+
+    const timeline = milestones.map(m => {
+      const w = m.weeks;
+      let t: number;
+      if (w <= cutEndWeek) {
+        // Cut phase: fat drops fast, muscle measurements hold or slightly grow
+        t = w / 52;
+        const fatT = Math.min(1, w / cutEndWeek);
+        return {
+          ...m,
+          weightKg: lerp(current.weightKg, target.weightKg, fatT),
+          bodyFatPct: lerp(current.bodyFatPct, target.bodyFatPct * 1.3, fatT),
+          waistCm: lerp(current.waistCm, target.waistCm + 4, fatT),
+          chestCm: lerp(current.chestCm, current.chestCm + 6, fatT * 0.4),
+          armCm: lerp(current.armCm, current.armCm + 3, fatT * 0.4),
+          forearmCm: lerp(current.forearmCm, current.forearmCm + 2, fatT * 0.3),
+          shoulderCm: lerp(current.shoulderCm, current.shoulderCm + 6, fatT * 0.4),
+          thighCm: lerp(current.thighCm, current.thighCm - 2, fatT),
+          phase: 'Cut — burn fat, reveal muscle',
+        };
+      } else if (w <= bulkEndWeek) {
+        // Lean bulk: muscle grows, fat stays low
+        const bulkT = (w - cutEndWeek) / (bulkEndWeek - cutEndWeek);
+        return {
+          ...m,
+          weightKg: lerp(target.weightKg, target.weightKg + 3, bulkT),
+          bodyFatPct: lerp(target.bodyFatPct * 1.3, target.bodyFatPct + 1, bulkT),
+          waistCm: lerp(target.waistCm + 4, target.waistCm + 2, bulkT),
+          chestCm: lerp(current.chestCm + 6, target.chestCm - 2, bulkT),
+          armCm: lerp(current.armCm + 3, target.armCm - 1, bulkT),
+          forearmCm: lerp(current.forearmCm + 2, target.forearmCm - 1, bulkT),
+          shoulderCm: lerp(current.shoulderCm + 6, target.shoulderCm - 4, bulkT),
+          thighCm: lerp(current.thighCm - 2, target.thighCm, bulkT),
+          phase: 'Lean Bulk — build muscle',
+        };
+      } else {
+        // Refinement: fine-tune
+        const refT = Math.min(1, (w - bulkEndWeek) / (52 - bulkEndWeek));
+        return {
+          ...m,
+          weightKg: lerp(target.weightKg + 3, target.weightKg + 2, refT),
+          bodyFatPct: lerp(target.bodyFatPct + 1, target.bodyFatPct, refT),
+          waistCm: lerp(target.waistCm + 2, target.waistCm, refT),
+          chestCm: lerp(target.chestCm - 2, target.chestCm, refT),
+          armCm: lerp(target.armCm - 1, target.armCm, refT),
+          forearmCm: lerp(target.forearmCm - 1, target.forearmCm, refT),
+          shoulderCm: lerp(target.shoulderCm - 4, target.shoulderCm, refT),
+          thighCm: target.thighCm,
+          phase: 'Refinement — sculpt details',
+        };
+      }
+    });
+
+    // What people will notice
+    const reactions = [
+      { month: 1, text: '"Are you losing weight?"' },
+      { month: 3, text: '"You look different — are you working out?"' },
+      { month: 6, text: '"Bro, you\'ve transformed"' },
+      { month: 9, text: '"What\'s your routine?"' },
+      { month: 12, text: '"You look like you\'ve been training for years"' },
+    ];
+
+    // Actual logged progress (compare with projection)
+    const logged = await prisma.bodyMetric.findMany({
+      where: { userId: req.user!.id },
+      orderBy: { measuredAt: 'asc' },
+      take: 50,
+    });
+    const loggedData = logged.map(row => {
+      try {
+        const m = decryptJson<any>(row.measurementsEnc);
+        return { date: row.measuredAt.toISOString().slice(0, 10), ...m };
+      } catch { return { date: row.measuredAt.toISOString().slice(0, 10) }; }
+    });
+
+    res.json({
+      firstName: user?.firstName ?? 'Champ',
+      current,
+      target,
+      timeline,
+      reactions,
+      loggedProgress: loggedData,
+      phases: [
+        { name: 'Cut', weeks: `1-${Math.ceil(cutEndWeek / 4) * 4 / 4} months`, goal: 'Burn fat, reveal muscle underneath' },
+        { name: 'Lean Bulk', weeks: `${Math.ceil(cutEndWeek / 4) + 1}-${Math.ceil(bulkEndWeek / 4)} months`, goal: 'Build size — shoulders, chest, arms, back' },
+        { name: 'Refinement', weeks: `${Math.ceil(bulkEndWeek / 4) + 1}-12 months`, goal: 'Sculpt definition, abs, V-taper' },
+      ],
+      disclaimer: 'Projections assume consistent training (5-6 days/week), hitting daily protein target, and 7-8h sleep. Actual results vary based on adherence, genetics, and recovery.',
+    });
   }),
 );
 

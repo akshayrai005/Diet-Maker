@@ -108,6 +108,7 @@ private val GROUPS = listOf(
             ProfileItem("recovery", "🔋", "Recovery Dashboard", "Sleep, muscle recovery, deficit tracking", MovementColor),
             ProfileItem("shareprogress", "📤", "Share Progress", "Share your transformation journey", KaizenCoral),
             ProfileItem("watertracker", "💧", "Water Tracker", "Track daily hydration with ring chart", HydrationColor),
+            ProfileItem("transformation", "🔮", "Transformation Timeline", "12-month projection — weight, waist, chest, arms", NutritionColor),
         ),
     ),
     ProfileGroup(
@@ -207,6 +208,7 @@ fun MoreScreen(
                 "exercisesettings" -> com.nutriai.ui.schedule.ExerciseSettingsScreen()
                 "social" -> com.nutriai.ui.social.SocialScreen()
                 "wearable" -> com.nutriai.ui.wearable.WearableScreen()
+                "transformation" -> com.nutriai.ui.body.TransformationScreen()
                 "settings" -> SettingsScreen(
                     onEditProfile = onEditProfile,
                     onLoggedOut = onLoggedOut,

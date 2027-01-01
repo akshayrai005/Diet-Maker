@@ -493,6 +493,10 @@ interface NutriApi {
     @GET("coach/elite-diets")
     suspend fun eliteDiets(): JsonObject
 
+    // ---- Transformation ----
+    @GET("body/transformation")
+    suspend fun transformation(): JsonObject
+
     // ---- Account ----
     @GET("auth/me")
     suspend fun me(): com.nutriai.data.remote.dto.MeResponse
