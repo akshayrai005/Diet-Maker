@@ -67,9 +67,7 @@ class TransformationViewModel @Inject constructor(private val repo: AppRepositor
     var loading by mutableStateOf(true); private set
     var error by mutableStateOf<String?>(null); private set
 
-    init { load() }
-
-    private fun load() {
+    fun load() {
         viewModelScope.launch {
             loading = true
             repo.transformation().fold(
@@ -86,7 +84,9 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
     val tokens = MaterialTheme.kaizenColors
     val shape = RoundedCornerShape(14.dp)
 
-    if (vm.loading) {
+    LaunchedEffect(Unit) { vm.load() }
+
+    if (vm.loading && vm.data == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             androidx.compose.material3.CircularProgressIndicator(color = NutritionColor)
         }
@@ -94,9 +94,15 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
     }
 
     val data = vm.data
-    if (data == null || vm.error != null) {
-        Box(Modifier.fillMaxSize().padding(Spacing.md), contentAlignment = Alignment.Center) {
+    if (data == null) {
+        Column(
+            Modifier.fillMaxSize().padding(Spacing.md),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(vm.error ?: "Failed to load", color = KaizenCoral, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Spacing.md))
+            androidx.compose.material3.Button(onClick = { vm.load() }) { Text("Retry") }
         }
         return
     }
@@ -127,7 +133,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(Brush.horizontalGradient(listOf(tokens.cardGradientStart, tokens.cardGradientEnd)))
+                    .background(com.nutriai.ui.theme.SpectrumBrush)
                     .padding(Spacing.lg),
             ) {
                 Column {
@@ -171,14 +177,12 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                                     Text("%.1f".format(tgtVal), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color)
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                val progress = if (curVal != tgtVal) {
-                                    ((curVal - tgtVal).let { if (label.contains("Weight") || label.contains("Waist") || label.contains("Fat")) (1 - it / (curVal - tgtVal + 0.01)).toFloat() else 0f }).coerceIn(0f, 1f)
-                                } else 1f
-                                LinearProgressIndicator(
-                                    progress = { 0.05f },
-                                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                                val delta = tgtVal - curVal
+                                Text(
+                                    (if (delta >= 0) "+" else "−") + "%.1f to go".format(kotlin.math.abs(delta)),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = color,
-                                    trackColor = color.copy(alpha = 0.15f),
                                 )
                             }
                         }
@@ -230,12 +234,12 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                 elevation = CardDefaults.cardElevation(6.dp),
                 colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
             ) {
-                Column(Modifier.padding(Spacing.sm).horizontalScroll(rememberScrollState())) {
-                    val headers = listOf("", "Weight", "Fat%", "Waist", "Chest", "Arms", "Phase")
-                    val headerColors = listOf(Color.Transparent, KaizenCoral, NutritionColor, HydrationColor, MovementColor, KaizenLavender, RecoveryColor)
+                Column(Modifier.padding(Spacing.sm)) {
+                    val headers = listOf("", "Weight", "Fat%", "Waist", "Chest", "Arms")
+                    val headerColors = listOf(Color.Transparent, KaizenCoral, NutritionColor, HydrationColor, MovementColor, KaizenLavender)
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         headers.forEachIndexed { i, h ->
-                            val w = if (i == 0) 80.dp else if (i == headers.lastIndex) 120.dp else 60.dp
+                            val w = if (i == 0) 72.dp else 54.dp
                             Text(
                                 h,
                                 modifier = Modifier.width(w),
@@ -260,13 +264,12 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                             Modifier.fillMaxWidth().padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(label, modifier = Modifier.width(80.dp), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tokens.primaryText)
-                            Text(wt?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
-                            Text(fat?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
-                            Text(waist?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
-                            Text(chest?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
-                            Text(arm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
-                            Text(phase.split("—").firstOrNull()?.trim() ?: "", modifier = Modifier.width(120.dp), fontSize = 11.sp, color = KaizenLavender, textAlign = TextAlign.Center)
+                            Text(label, modifier = Modifier.width(72.dp), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tokens.primaryText)
+                            Text(wt?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(fat?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(waist?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(chest?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(arm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(54.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
                         }
                         HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.1f))
                     }

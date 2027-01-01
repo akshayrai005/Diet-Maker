@@ -160,7 +160,7 @@ bodyRouter.get(
         const bulkT = (w - cutEndWeek) / (bulkEndWeek - cutEndWeek);
         return {
           ...m,
-          weightKg: lerp(target.weightKg, target.weightKg + 3, bulkT),
+          weightKg: lerp(target.weightKg, target.weightKg + 1, bulkT),
           bodyFatPct: lerp(target.bodyFatPct * 1.3, target.bodyFatPct + 1, bulkT),
           waistCm: lerp(target.waistCm + 4, target.waistCm + 2, bulkT),
           chestCm: lerp(current.chestCm + 6, target.chestCm - 2, bulkT),
@@ -175,7 +175,7 @@ bodyRouter.get(
         const refT = Math.min(1, (w - bulkEndWeek) / (52 - bulkEndWeek));
         return {
           ...m,
-          weightKg: lerp(target.weightKg + 3, target.weightKg + 2, refT),
+          weightKg: lerp(target.weightKg + 1, target.weightKg, refT),
           bodyFatPct: lerp(target.bodyFatPct + 1, target.bodyFatPct, refT),
           waistCm: lerp(target.waistCm + 2, target.waistCm, refT),
           chestCm: lerp(target.chestCm - 2, target.chestCm, refT),
@@ -218,9 +218,9 @@ bodyRouter.get(
       reactions,
       loggedProgress: loggedData,
       phases: [
-        { name: 'Cut', weeks: `1-${Math.ceil(cutEndWeek / 4) * 4 / 4} months`, goal: 'Burn fat, reveal muscle underneath' },
-        { name: 'Lean Bulk', weeks: `${Math.ceil(cutEndWeek / 4) + 1}-${Math.ceil(bulkEndWeek / 4)} months`, goal: 'Build size — shoulders, chest, arms, back' },
-        { name: 'Refinement', weeks: `${Math.ceil(bulkEndWeek / 4) + 1}-12 months`, goal: 'Sculpt definition, abs, V-taper' },
+        { name: 'Cut', weeks: `1-${Math.round(cutEndWeek / 4.345)} months`, goal: 'Burn fat, reveal muscle underneath' },
+        { name: 'Lean Bulk', weeks: `${Math.round(cutEndWeek / 4.345) + 1}-${Math.round(bulkEndWeek / 4.345)} months`, goal: 'Build size — shoulders, chest, arms, back' },
+        { name: 'Refinement', weeks: `${Math.round(bulkEndWeek / 4.345) + 1}-12 months`, goal: 'Sculpt definition, abs, V-taper' },
       ],
       disclaimer: 'Projections assume consistent training (5-6 days/week), hitting daily protein target, and 7-8h sleep. Actual results vary based on adherence, genetics, and recovery.',
     });
