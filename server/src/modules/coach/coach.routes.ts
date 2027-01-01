@@ -147,7 +147,7 @@ coachRouter.get(
         startDate: localSunday(offset), today: localToday(offset),
         under18: ageFromDob(s.dob) < 18,
         medicalCaution,
-        intensityPreference: (s as any).intensityPreference,
+        intensity: (s as any).intensityPreference,
         priorityMuscles: (s as any).priorityMuscles,
       });
       todayWorkout = plan.days.find(d => d.label?.startsWith('Today')) ?? null;
