@@ -1,17 +1,14 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth';
+import type { Task } from './growth.types';
+import { TALK_MORE } from './tasks.talk';
+import { BODY_MORE } from './tasks.body';
+import { WORK_MORE } from './tasks.work';
+import { PEOPLE_MORE } from './tasks.people';
+import { MIND_MORE } from './tasks.mind';
 
 export const growthRouter = Router();
 growthRouter.use(requireAuth as any);
-
-interface Task {
-  category: 'talk' | 'body' | 'work' | 'people' | 'mind';
-  title: string;
-  steps: string[];
-  /** The smallest version, for a hard day. Doing this still counts. */
-  minimum: string;
-  why: string;
-}
 
 const LABEL: Record<Task['category'], { emoji: string; name: string }> = {
   talk: { emoji: '🗣️', name: 'How to talk' },
@@ -22,7 +19,7 @@ const LABEL: Record<Task['category'], { emoji: string; name: string }> = {
 };
 
 /** Tasks are plain practice drills. Editing this list changes the app without a new release. */
-const TASKS: Task[] = [
+const BASE_TASKS: Task[] = [
   // ---- talk ----
   { category: 'talk', title: 'Slow down by one beat', steps: ['In your next three conversations, pause for one second before you answer.', 'Speak about 20% slower than feels natural.'], minimum: 'Pause once before answering one person today.', why: 'Fast talking sounds nervous. A short pause makes you sound sure.' },
   { category: 'talk', title: 'Lower and calm your voice', steps: ['Before a call or meeting, breathe out slowly twice.', 'Start your first sentence in a lower, calm tone.'], minimum: 'Do two slow breaths before one call.', why: 'A steady, lower voice is taken more seriously than a loud or rushed one.' },
@@ -73,6 +70,9 @@ const TASKS: Task[] = [
   { category: 'mind', title: 'Learn one sentence of the Gita', steps: ['Read one verse aloud slowly, then say its meaning in your own words.', 'Use the idea once today.'], minimum: 'Read one line aloud.', why: 'Saying it from memory is a proven way to learn, and it trains your voice.' },
   { category: 'mind', title: 'Do the hard thing first', steps: ['Pick the task you are avoiding and work on it for 15 minutes first thing.', 'Then continue your day.'], minimum: 'Work on it for 5 minutes.', why: 'Doing hard things when you do not feel like it is the training for difficult times.' },
 ];
+
+/** 73 tasks per area, 365 in all: a full year with no repeats. */
+const TASKS: Task[] = [...BASE_TASKS, ...TALK_MORE, ...BODY_MORE, ...WORK_MORE, ...PEOPLE_MORE, ...MIND_MORE];
 
 /** Day number in India time, so "today" changes at midnight IST. */
 function epochDayIst(): number {
