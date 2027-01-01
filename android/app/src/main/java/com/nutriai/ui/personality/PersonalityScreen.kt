@@ -32,25 +32,20 @@ fun PersonalityScreen(modifier: Modifier = Modifier, motivation: MotivationViewM
         ScreenHeader("Growth", "One small task a day to change how you talk, stand and show up")
         MotivationCard(motivation)
         PersonalityTaskCard()
+        ReactCard()
         StoryCard()
         GitaVerseCard(motivation)
 
-        Text("What the daily tasks cover", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+        Text("All the ways, by area", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+        val areas: AreaViewModel = hiltViewModel()
         listOf(
-            Triple("🗣️", "How to talk", "Pace, a calm voice, a kind no, disagreeing without hurting, listening." to Color(0xFFE91E63)),
-            Triple("🚶", "Body language", "How to walk, stand and sit, eye contact, handshake, stillness." to Color(0xFF009688)),
-            Triple("💼", "At work", "Getting noticed, handling extra work, the Friday update, asking for a promotion." to Color(0xFF3F51B5)),
-            Triple("❤️", "Girlfriend and family", "Honest and kind instead of blunt, listening, a clean apology." to Color(0xFFFF7043)),
-            Triple("🧠", "Mind and emotions", "Anger, ego, criticism, focus, a daily reflection." to Color(0xFF8E24AA)),
-            Triple("🤝", "Earning respect", "Saying no to extra work, claiming credit, asking for a promotion, staying calm when dismissed." to Color(0xFFF9A825)),
-        ).forEach { (emoji, title, pair) ->
-            KpiSurface(pair.second, Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("$emoji $title", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(pair.first, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
+            AreaInfo("talk", "🗣️", "How to talk", "Pace, a calm voice, a kind no, disagreeing without hurting, listening.", Color(0xFFE91E63)),
+            AreaInfo("body", "🚶", "Body language", "How to walk, stand and sit, eye contact, handshake, stillness.", Color(0xFF009688)),
+            AreaInfo("work", "💼", "At work", "Getting noticed, handling extra work, the Friday update, asking for a promotion.", Color(0xFF3F51B5)),
+            AreaInfo("people", "❤️", "Girlfriend and family", "Honest and kind instead of blunt, listening, a clean apology.", Color(0xFFFF7043)),
+            AreaInfo("mind", "🧠", "Mind and emotions", "Anger, ego, criticism, focus, a daily reflection.", Color(0xFF8E24AA)),
+            AreaInfo("respect", "🤝", "Earning respect", "Saying no to extra work, claiming credit, staying calm when dismissed, office politics.", Color(0xFFF9A825)),
+        ).forEach { AreaCard(it, areas) }
         Text(
             "A new category each day. Hard day? Switch the card to \"Hard day\" and do the minimum. It still counts.",
             style = MaterialTheme.typography.labelMedium,

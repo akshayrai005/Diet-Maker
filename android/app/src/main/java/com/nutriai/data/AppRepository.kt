@@ -845,4 +845,6 @@ class AppRepository @Inject constructor(
     suspend fun growthTask(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthTask() }
     suspend fun growthStory(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthStory() }
     suspend fun growthMotivation(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthMotivation() }
+    suspend fun growthReact(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthReact() }
+    suspend fun growthArea(cat: String): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthArea(cat) }
 }

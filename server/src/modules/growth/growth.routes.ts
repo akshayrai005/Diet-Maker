@@ -8,6 +8,10 @@ import { PEOPLE_MORE } from './tasks.people';
 import { MIND_MORE } from './tasks.mind';
 import { RESPECT_MORE } from './tasks.respect';
 import { POLITICS_MORE } from './tasks.politics';
+import { LESSONS_MORE } from './tasks.lessons';
+import { SITUATIONS } from './situations';
+import { TALK_100, BODY_100, WORK_100 } from './tasks.more100a';
+import { PEOPLE_100, MIND_100, RESPECT_100 } from './tasks.more100b';
 
 export const growthRouter = Router();
 growthRouter.use(requireAuth as any);
@@ -75,7 +79,7 @@ const BASE_TASKS: Task[] = [
 ];
 
 /** 73 tasks per area, 365 in all: a full year with no repeats. */
-const TASKS: Task[] = [...BASE_TASKS, ...TALK_MORE, ...BODY_MORE, ...WORK_MORE, ...PEOPLE_MORE, ...MIND_MORE, ...RESPECT_MORE, ...POLITICS_MORE];
+export const TASKS: Task[] = [...BASE_TASKS, ...TALK_MORE, ...BODY_MORE, ...WORK_MORE, ...PEOPLE_MORE, ...MIND_MORE, ...RESPECT_MORE, ...POLITICS_MORE, ...LESSONS_MORE, ...TALK_100, ...BODY_100, ...WORK_100, ...PEOPLE_100, ...MIND_100, ...RESPECT_100];
 
 /** Day number in India time, so "today" changes at midnight IST. */
 function epochDayIst(): number {
@@ -105,4 +109,22 @@ growthRouter.get('/growth/task', (_req, res) => {
     why: t.why,
     cycleDays: TASKS.length,
   });
+});
+
+/** One "how to react" situation a day (the formula and the exact words), plus the whole list for browsing. */
+growthRouter.get('/growth/react', (_req, res) => {
+  const day = epochDayIst();
+  const index = day % SITUATIONS.length;
+  res.json({ day, index, of: SITUATIONS.length, today: SITUATIONS[index], all: SITUATIONS });
+});
+
+/** Every way in one area, so the whole set can be browsed and not only today's pick. */
+growthRouter.get('/growth/area/:cat', (req, res) => {
+  const cat = String(req.params.cat) as Task['category'];
+  if (!(cat in LABEL)) {
+    res.status(400).json({ error: 'Unknown area.' });
+    return;
+  }
+  const tasks = TASKS.filter((t) => t.category === cat).map((t) => ({ title: t.title, steps: t.steps, minimum: t.minimum, why: t.why }));
+  res.json({ category: cat, label: LABEL[cat].name, emoji: LABEL[cat].emoji, count: tasks.length, tasks });
 });

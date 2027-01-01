@@ -503,6 +503,12 @@ interface NutriApi {
     @GET("growth/motivation")
     suspend fun growthMotivation(): JsonObject
 
+    @GET("growth/react")
+    suspend fun growthReact(): JsonObject
+
+    @GET("growth/area/{cat}")
+    suspend fun growthArea(@Path("cat") cat: String): JsonObject
+
     // ---- Transformation ----
     @GET("body/transformation")
     suspend fun transformation(): JsonObject
