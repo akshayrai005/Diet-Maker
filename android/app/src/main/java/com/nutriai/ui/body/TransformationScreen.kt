@@ -140,7 +140,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
 
         // Current vs Target KPIs
         if (current != null && target != null) {
-            Text("Current vs Target", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.textPrimary)
+            Text("Current vs Target", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
             val kpiColors = listOf(KaizenCoral, NutritionColor, MovementColor, HydrationColor, KaizenLavender, RecoveryColor)
             val metrics = listOf(
                 Triple("Weight", current["weightKg"], target["weightKg"]),
@@ -160,14 +160,14 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                             modifier = Modifier.weight(1f),
                             shape = shape,
                             elevation = CardDefaults.cardElevation(6.dp),
-                            colors = CardDefaults.cardColors(containerColor = tokens.cardSurface),
+                            colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
                         ) {
                             Column(Modifier.padding(Spacing.md)) {
-                                Text(label, style = MaterialTheme.typography.labelSmall, color = tokens.textSecondary)
+                                Text(label, style = MaterialTheme.typography.labelSmall, color = tokens.secondaryText)
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("%.1f".format(curVal), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = tokens.textPrimary)
-                                    Text("→", color = tokens.textSecondary, fontSize = 14.sp)
+                                    Text("%.1f".format(curVal), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = tokens.primaryText)
+                                    Text("→", color = tokens.secondaryText, fontSize = 14.sp)
                                     Text("%.1f".format(tgtVal), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color)
                                 }
                                 Spacer(Modifier.height(6.dp))
@@ -190,7 +190,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
 
         // Phase breakdown
         if (phases != null && phases.isNotEmpty()) {
-            Text("Transformation Phases", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.textPrimary)
+            Text("Transformation Phases", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
             val phaseColors = listOf(KaizenCoral, MovementColor, KaizenLavender)
             val phaseEmojis = listOf("🔥", "💪", "✨")
             phases.forEachIndexed { i, phase ->
@@ -203,7 +203,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                     modifier = Modifier.fillMaxWidth(),
                     shape = shape,
                     elevation = CardDefaults.cardElevation(6.dp),
-                    colors = CardDefaults.cardColors(containerColor = tokens.cardSurface),
+                    colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
                 ) {
                     Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         Box(
@@ -214,7 +214,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                         }
                         Column(Modifier.weight(1f)) {
                             Text("$name • $weeks", fontWeight = FontWeight.Bold, color = color)
-                            Text(goal, style = MaterialTheme.typography.bodySmall, color = tokens.textSecondary)
+                            Text(goal, style = MaterialTheme.typography.bodySmall, color = tokens.secondaryText)
                         }
                     }
                 }
@@ -223,12 +223,12 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
 
         // Timeline table
         if (timeline != null && timeline.isNotEmpty()) {
-            Text("Month-by-Month Projection", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.textPrimary)
+            Text("Month-by-Month Projection", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = shape,
                 elevation = CardDefaults.cardElevation(6.dp),
-                colors = CardDefaults.cardColors(containerColor = tokens.cardSurface),
+                colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
             ) {
                 Column(Modifier.padding(Spacing.sm).horizontalScroll(rememberScrollState())) {
                     val headers = listOf("", "Weight", "Fat%", "Waist", "Chest", "Arms", "Phase")
@@ -241,12 +241,12 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                                 modifier = Modifier.width(w),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
-                                color = if (i == 0) tokens.textSecondary else headerColors[i],
+                                color = if (i == 0) tokens.secondaryText else headerColors[i],
                                 textAlign = if (i == 0) TextAlign.Start else TextAlign.Center,
                             )
                         }
                     }
-                    HorizontalDivider(color = tokens.textSecondary.copy(alpha = 0.2f))
+                    HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.2f))
                     timeline.forEach { milestone ->
                         val m = milestone.jsonObject
                         val label = m["label"]?.jsonPrimitive?.contentOrNull ?: ""
@@ -260,15 +260,15 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                             Modifier.fillMaxWidth().padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(label, modifier = Modifier.width(80.dp), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tokens.textPrimary)
-                            Text(wt?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.textPrimary, textAlign = TextAlign.Center)
-                            Text(fat?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.textPrimary, textAlign = TextAlign.Center)
-                            Text(waist?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.textPrimary, textAlign = TextAlign.Center)
-                            Text(chest?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.textPrimary, textAlign = TextAlign.Center)
-                            Text(arm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.textPrimary, textAlign = TextAlign.Center)
+                            Text(label, modifier = Modifier.width(80.dp), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tokens.primaryText)
+                            Text(wt?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(fat?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(waist?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(chest?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
+                            Text(arm?.let { "%.1f".format(it) } ?: "-", modifier = Modifier.width(60.dp), fontSize = 12.sp, color = tokens.primaryText, textAlign = TextAlign.Center)
                             Text(phase.split("—").firstOrNull()?.trim() ?: "", modifier = Modifier.width(120.dp), fontSize = 11.sp, color = KaizenLavender, textAlign = TextAlign.Center)
                         }
-                        HorizontalDivider(color = tokens.textSecondary.copy(alpha = 0.1f))
+                        HorizontalDivider(color = tokens.secondaryText.copy(alpha = 0.1f))
                     }
                 }
             }
@@ -276,7 +276,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
 
         // What people will notice
         if (reactions != null && reactions.isNotEmpty()) {
-            Text("What People Will Notice", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.textPrimary)
+            Text("What People Will Notice", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
             val reactionColors = listOf(NutritionColor, HydrationColor, KaizenCoral, MovementColor, KaizenLavender)
             reactions.forEachIndexed { i, r ->
                 val obj = r.jsonObject
@@ -287,7 +287,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                     modifier = Modifier.fillMaxWidth(),
                     shape = shape,
                     elevation = CardDefaults.cardElevation(4.dp),
-                    colors = CardDefaults.cardColors(containerColor = tokens.cardSurface),
+                    colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
                 ) {
                     Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         Box(
@@ -296,7 +296,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                         ) {
                             Text("M$month", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = color)
                         }
-                        Text(text, style = MaterialTheme.typography.bodyMedium, color = tokens.textPrimary, fontWeight = FontWeight.Medium)
+                        Text(text, style = MaterialTheme.typography.bodyMedium, color = tokens.primaryText, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -313,7 +313,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                     "⚠️ $disclaimer",
                     modifier = Modifier.padding(Spacing.md),
                     style = MaterialTheme.typography.bodySmall,
-                    color = tokens.textSecondary,
+                    color = tokens.secondaryText,
                 )
             }
         }
