@@ -48,6 +48,21 @@ export const HOOKS: Record<Theme, string> = {
   wisdom: 'While you listen, ask: what is the lesson here, and where have I seen it at work in my own life?',
 };
 
+/**
+ * Life stories read in order, one chapter a day, after the standalone stories run out. A chapter of these is not a
+ * story on its own, so they are only served as an unbroken run (chapter 1, then 2, then 3) and never mixed in.
+ */
+export const SERIALS: { id: number; theme: Theme; short: string }[] = [
+  { id: 13738, theme: 'struggle', short: 'Frederick Douglass, My Bondage and My Freedom' },
+  { id: 884, theme: 'struggle', short: 'Helen Keller, The Story of My Life' },
+  { id: 2632, theme: 'struggle', short: 'Booker T. Washington, Up from Slavery' },
+  { id: 16933, theme: 'persistence', short: 'The Story of Edison' },
+  { id: 15579, theme: 'business', short: 'Benjamin Franklin' },
+  { id: 17118, theme: 'persistence', short: 'Daniel Boone, Backwoodsman' },
+];
+
+export const SERIAL_HOOK = 'A life story told a chapter a day, so listen to it in order. Ask: what does the author face in this part, and how do they respond?';
+
 const MIN_SECONDS = 120; // skip forewords and credits
 const MAX_SECONDS = 45 * 60; // a daily story, not a whole afternoon
 
@@ -62,6 +77,10 @@ export interface PoolEntry {
   audioUrl: string;
   reader: string;
   pageUrl: string;
+  /** Set only for serial memoirs: which part of how many. */
+  part?: number;
+  of?: number;
+  series?: string;
 }
 
 interface LoadedBook {
@@ -74,14 +93,14 @@ interface LoadedBook {
 }
 
 /** Turns one LibriVox API book object into our shape. Returns null if it is not usable English audio. */
-export function parseBook(raw: any, theme: Theme): LoadedBook | null {
+export function parseBook(raw: any, theme: Theme, maxSeconds: number = MAX_SECONDS): LoadedBook | null {
   if (!raw || String(raw.language ?? 'English').toLowerCase() !== 'english') return null;
   const a = Array.isArray(raw.authors) ? raw.authors[0] : null;
   const author = a ? `${a.first_name ?? ''} ${a.last_name ?? ''}`.trim() : '';
   const sections: LoadedBook['sections'] = [];
   for (const s of Array.isArray(raw.sections) ? raw.sections : []) {
     const seconds = parseInt(String(s.playtime ?? '0'), 10) || 0;
-    if (seconds < MIN_SECONDS || seconds > MAX_SECONDS) continue;
+    if (seconds < MIN_SECONDS || seconds > maxSeconds) continue;
     if (NOT_A_STORY.test(String(s.title ?? ''))) continue;
     let url = String(s.listen_url ?? '').trim().replace(/^http:\/\//, 'https://');
     if (!url) continue;
@@ -141,7 +160,7 @@ const TTL_MS = 24 * 3600_000;
 const bookCache = new Map<number, { at: number; book: LoadedBook }>();
 const inflight = new Map<number, Promise<LoadedBook | null>>();
 
-async function fetchBook(id: number, theme: Theme): Promise<LoadedBook | null> {
+async function fetchBook(id: number, theme: Theme, maxSeconds: number = MAX_SECONDS): Promise<LoadedBook | null> {
   const hit = bookCache.get(id);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.book;
   const running = inflight.get(id);
@@ -154,7 +173,7 @@ async function fetchBook(id: number, theme: Theme): Promise<LoadedBook | null> {
       clearTimeout(timer);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j: any = await r.json();
-      const book = parseBook(j?.books?.[0], theme);
+      const book = parseBook(j?.books?.[0], theme, maxSeconds);
       if (!book) throw new Error('no usable sections');
       bookCache.set(id, { at: Date.now(), book });
       return book;
@@ -174,6 +193,33 @@ export async function loadPool(): Promise<PoolEntry[]> {
   return buildPool(loaded.filter((b): b is LoadedBook => !!b));
 }
 
+/** All serial chapters in reading order (book after book, chapter after chapter). Empty if none could be loaded. */
+export async function loadSerial(): Promise<PoolEntry[]> {
+  const out: PoolEntry[] = [];
+  for (const sb of SERIALS) {
+    const b = await fetchBook(sb.id, sb.theme, 4 * 3600);
+    if (!b || !b.sections.length) continue;
+    const n = b.sections.length;
+    b.sections.forEach((sec, i) => {
+      const descriptive = !/^\s*chapter\b/i.test(sec.sectionTitle) && !/^\s*part\b/i.test(sec.sectionTitle);
+      out.push({
+        bookId: b.id, theme: b.theme, bookTitle: b.title, author: b.author, pageUrl: b.pageUrl, ...sec,
+        sectionTitle: `${sb.short} · Part ${i + 1} of ${n}` + (descriptive ? ` · ${sec.sectionTitle}` : ''),
+        part: i + 1, of: n, series: sb.short,
+      });
+    });
+  }
+  return out;
+}
+
+/** Standalone stories first, then the serial run, then round again. */
+export function pickDay(pool: PoolEntry[], serial: PoolEntry[], day: number): { entry: PoolEntry; total: number; index: number } | null {
+  const total = pool.length + serial.length;
+  if (!total) return null;
+  const p = ((day % total) + total) % total;
+  return { entry: p < pool.length ? pool[p]! : serial[p - pool.length]!, total, index: p };
+}
+
 /** Day number in India time, so "today" changes at midnight IST (same as growth.routes.ts). */
 function epochDayIst(): number {
   return Math.floor((Date.now() + 5.5 * 3600_000) / 86_400_000);
@@ -181,27 +227,30 @@ function epochDayIst(): number {
 
 audiobookRouter.get('/growth/story', async (_req, res) => {
   const day = epochDayIst();
-  const pool = await loadPool();
-  const e = pickForDay(pool, day);
-  if (!e) {
+  const [pool, serial] = await Promise.all([loadPool(), loadSerial()]);
+  const pick = pickDay(pool, serial, day);
+  if (!pick) {
     res.status(503).json({ error: 'Stories are unavailable right now. Try again shortly.' });
     return;
   }
+  const e = pick.entry;
   res.json({
     day,
-    index: day % pool.length,
-    poolSize: pool.length,
+    index: pick.index,
+    poolSize: pick.total,
     bookId: e.bookId,
     title: e.bookTitle,
     author: e.author,
     theme: e.theme,
-    themeLabel: THEME_LABEL[e.theme],
-    hook: HOOKS[e.theme],
+    themeLabel: e.part ? 'A life, a chapter a day' : THEME_LABEL[e.theme],
+    hook: e.part ? SERIAL_HOOK : HOOKS[e.theme],
     sectionNumber: e.sectionNumber,
     sectionTitle: e.sectionTitle,
     minutes: Math.max(1, Math.round(e.seconds / 60)),
     audioUrl: e.audioUrl,
     reader: e.reader,
     pageUrl: e.pageUrl,
+    part: e.part ?? null,
+    of: e.of ?? null,
   });
 });
