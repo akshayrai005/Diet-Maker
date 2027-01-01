@@ -14,13 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.nutriai.ui.components.KpiSurface
 import com.nutriai.ui.components.ScreenHeader
 import com.nutriai.ui.theme.Spacing
 
 /** The Growth tab: one personality task a day, plus what the rotation covers. */
 @Composable
-fun PersonalityScreen(modifier: Modifier = Modifier) {
+fun PersonalityScreen(modifier: Modifier = Modifier, motivation: MotivationViewModel = hiltViewModel()) {
     Column(
         modifier
             .fillMaxSize()
@@ -29,8 +30,10 @@ fun PersonalityScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         ScreenHeader("Growth", "One small task a day to change how you talk, stand and show up")
+        MotivationCard(motivation)
         PersonalityTaskCard()
         StoryCard()
+        GitaVerseCard(motivation)
 
         Text("What the daily tasks cover", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
         listOf(

@@ -500,6 +500,9 @@ interface NutriApi {
     @GET("growth/story")
     suspend fun growthStory(): JsonObject
 
+    @GET("growth/motivation")
+    suspend fun growthMotivation(): JsonObject
+
     // ---- Transformation ----
     @GET("body/transformation")
     suspend fun transformation(): JsonObject
