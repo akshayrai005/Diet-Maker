@@ -148,7 +148,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
         // Current vs Target KPIs
         if (current != null && target != null) {
             Text("Current vs Target", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tokens.primaryText)
-            val kpiColors = listOf(KaizenCoral, NutritionColor, MovementColor, HydrationColor, KaizenLavender, RecoveryColor)
+            val kpiColors = listOf(Color(0xFFE91E63), Color(0xFFF57C00), Color(0xFF3949AB), Color(0xFF00897B), Color(0xFF8E24AA), Color(0xFF43A047))
             val metrics = listOf(
                 Triple("Weight", current["weightKg"], target["weightKg"]),
                 Triple("Body Fat %", current["bodyFatPct"], target["bodyFatPct"]),
@@ -163,12 +163,7 @@ fun TransformationScreen(vm: TransformationViewModel = hiltViewModel()) {
                         val color = kpiColors[(rowIdx * 2 + colIdx) % kpiColors.size]
                         val curVal = cur?.jsonPrimitive?.doubleOrNull ?: 0.0
                         val tgtVal = tgt?.jsonPrimitive?.doubleOrNull ?: 0.0
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            shape = shape,
-                            elevation = CardDefaults.cardElevation(6.dp),
-                            colors = CardDefaults.cardColors(containerColor = tokens.elevatedSurface),
-                        ) {
+                        com.nutriai.ui.components.KpiSurface(color, Modifier.weight(1f)) {
                             Column(Modifier.padding(Spacing.md)) {
                                 Text(label, style = MaterialTheme.typography.labelSmall, color = tokens.secondaryText)
                                 Spacer(Modifier.height(4.dp))

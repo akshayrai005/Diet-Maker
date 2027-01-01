@@ -459,12 +459,12 @@ private fun CalorieSummaryCard(dashboard: Dashboard, steps: Long, stepsKcal: Int
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCell(Modifier.weight(1f), "🏋️", "Body Need", "%,d".format(bodyNeed), KaizenCoral)
-                StatCell(Modifier.weight(1f), "🎯", "Target", if (hasTarget) "%,d".format(target) else "—", KaizenCoral)
-                StatCell(Modifier.weight(1f), "⏳", "Remaining", "%,d".format(remaining), KaizenCoral)
+                StatCell(Modifier.weight(1f), "🎯", "Target", if (hasTarget) "%,d".format(target) else "—", KaizenLavender)
+                StatCell(Modifier.weight(1f), "⏳", "Remaining", "%,d".format(remaining), androidx.compose.ui.graphics.Color(0xFFF59E0B))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCell(Modifier.weight(1f), "🍽️", "Eaten", "%,d".format(consumed), KaizenBlue)
-                StatCell(Modifier.weight(1f), "🔥", "Burned", if (burned > 0) "%,d".format(burned) else "—", KaizenBlue)
+                StatCell(Modifier.weight(1f), "🍽️", "Eaten", "%,d".format(consumed), androidx.compose.ui.graphics.Color(0xFF43A047))
+                StatCell(Modifier.weight(1f), "🔥", "Burned", if (burned > 0) "%,d".format(burned) else "—", androidx.compose.ui.graphics.Color(0xFF00897B))
                 StatCell(
                     Modifier.weight(1f),
                     if (deficit > 0) "📉" else "📈",
@@ -479,21 +479,21 @@ private fun CalorieSummaryCard(dashboard: Dashboard, steps: Long, stepsKcal: Int
                     "💪",
                     "Protein",
                     dashboard.protein.target?.let { "${(dashboard.protein.consumed ?: 0.0).toInt()}/${it.toInt()}g" } ?: "${(dashboard.protein.consumed ?: 0.0).toInt()}g",
-                    NutritionColor,
+                    androidx.compose.ui.graphics.Color(0xFFE53935),
                 )
                 StatCell(
                     Modifier.weight(1f),
                     "🌾",
                     "Carbs",
                     dashboard.macros.carbTargetG?.let { "${dashboard.macros.carbG.toInt()}/${it.toInt()}g" } ?: "${dashboard.macros.carbG.toInt()}g",
-                    NutritionColor,
+                    androidx.compose.ui.graphics.Color(0xFFF9A825),
                 )
                 StatCell(
                     Modifier.weight(1f),
                     "🥑",
                     "Fat",
                     dashboard.macros.fatTargetG?.let { "${dashboard.macros.fatG.toInt()}/${it.toInt()}g" } ?: "${dashboard.macros.fatG.toInt()}g",
-                    NutritionColor,
+                    androidx.compose.ui.graphics.Color(0xFF8E24AA),
                 )
             }
         }
@@ -502,22 +502,7 @@ private fun CalorieSummaryCard(dashboard: Dashboard, steps: Long, stepsKcal: Int
 
 @Composable
 private fun StatCell(modifier: Modifier = Modifier, emoji: String, label: String, value: String, color: Color) {
-    // Each of the nine numbers is its own raised card (a real shadow), not one flat block.
-    Card(
-        modifier,
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f).compositeOver(Color.White)),
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(emoji, fontSize = 14.sp)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = color)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    com.nutriai.ui.components.KpiTileCompact(emoji, label, value, color, modifier)
 }
 
 @Composable

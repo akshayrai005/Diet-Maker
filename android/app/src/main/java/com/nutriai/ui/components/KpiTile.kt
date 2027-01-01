@@ -71,3 +71,32 @@ fun KpiTile(
         }
     }
 }
+
+/** The raised 3D surface behind every KPI: opaque gradient, coloured shadow, top highlight. Put any content inside. */
+@Composable
+fun KpiSurface(color: Color, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val tint = color.copy(alpha = 0.18f).compositeOver(Color.White)
+    Box(
+        modifier
+            .shadow(10.dp, shape, ambientColor = color.copy(alpha = 0.30f), spotColor = color.copy(alpha = 0.50f))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White, tint))),
+    ) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.9f)))
+        Column(Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+/** Small centred 3D KPI for dense 3-per-row grids (Home calorie/macro cells). */
+@Composable
+fun KpiTileCompact(emoji: String, label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    KpiSurface(color, modifier) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(emoji, fontSize = 16.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = Color(0xFF4B5563), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
