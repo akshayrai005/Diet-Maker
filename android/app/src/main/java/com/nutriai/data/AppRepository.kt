@@ -842,4 +842,5 @@ class AppRepository @Inject constructor(
     suspend fun eliteDiets(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.eliteDiets() }
 
     suspend fun transformation(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.transformation() }
+    suspend fun growthTask(): Result<kotlinx.serialization.json.JsonObject> = runCatching { api.growthTask() }
 }

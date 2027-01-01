@@ -493,6 +493,10 @@ interface NutriApi {
     @GET("coach/elite-diets")
     suspend fun eliteDiets(): JsonObject
 
+    // ---- Personality (daily task) ----
+    @GET("growth/task")
+    suspend fun growthTask(): JsonObject
+
     // ---- Transformation ----
     @GET("body/transformation")
     suspend fun transformation(): JsonObject
