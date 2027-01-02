@@ -128,48 +128,72 @@ export async function sendPushToAll(message: FcmMessage): Promise<number> {
   return count;
 }
 
-export async function sendScheduledReminders(): Promise<void> {
-  const now = new Date();
-  const hour = now.getHours();
-  const minute = now.getMinutes();
+// meal: true = the phone already schedules this reminder from your plan (ReminderCatalog), so the server
+// skips it unless SERVER_MEAL_PUSH=1 - otherwise you would get two per meal.
+export const REMINDER_SLOTS: { h: number; m: number; title: string; body: string; meal?: boolean }[] = [
+  { h: 6, m: 30, title: '☀️ Good Morning!', body: 'Time for warm water + soaked almonds. Start your day right!', meal: true },
+  { h: 8, m: 0, title: '🍳 Breakfast Time', body: '', meal: true },
+  { h: 10, m: 30, title: '🥜 Mid-Morning Snack', body: '', meal: true },
+  { h: 12, m: 30, title: '🍽️ Lunch Time', body: '', meal: true },
+  { h: 15, m: 0, title: '💧 Hydration Check', body: 'Have you had enough water today? Aim for 3-4L.' },
+  { h: 16, m: 30, title: '🫘 Evening Snack', body: '', meal: true },
+  { h: 17, m: 30, title: '🏋️ Workout Reminder', body: '' },
+  { h: 19, m: 30, title: '🌙 Dinner Time', body: '', meal: true },
+  { h: 21, m: 30, title: '😴 Bedtime Routine', body: 'Haldi milk + isabgol. Put phone away in 30 min!', meal: true },
+];
 
-  const slots = [
-    { h: 6, m: 30, title: '☀️ Good Morning!', body: 'Time for warm water + soaked almonds. Start your day right!' },
-    { h: 8, m: 0, title: '🍳 Breakfast Time', body: '' },
-    { h: 10, m: 30, title: '🥜 Mid-Morning Snack', body: '' },
-    { h: 12, m: 30, title: '🍽️ Lunch Time', body: '' },
-    { h: 15, m: 0, title: '💧 Hydration Check', body: 'Have you had enough water today? Aim for 3-4L.' },
-    { h: 16, m: 30, title: '🫘 Evening Snack', body: '' },
-    { h: 17, m: 30, title: '🏋️ Workout Reminder', body: '' },
-    { h: 19, m: 30, title: '🌙 Dinner Time', body: '' },
-    { h: 21, m: 30, title: '😴 Bedtime Routine', body: 'Haldi milk + isabgol. Put phone away in 30 min!' },
-  ];
+/** Wall-clock hour/minute and calendar day of an instant in an IANA timezone (falls back to IST). */
+export function localClock(nowMs: number, tz: string): { hour: number; minute: number; dayKey: string } {
+  const fmt = (zone: string) =>
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(new Date(nowMs));
+  let parts;
+  try { parts = fmt(tz); } catch { parts = fmt('Asia/Kolkata'); }
+  const get = (t: string) => parts.find((x) => x.type === t)!.value;
+  return { hour: Number(get('hour')), minute: Number(get('minute')), dayKey: `${get('year')}-${get('month')}-${get('day')}` };
+}
 
-  const matchingSlot = slots.find(s => s.h === hour && Math.abs(s.m - minute) <= 2);
-  if (!matchingSlot) return;
+/**
+ * The slot that is due right now: the tick at or just after its time (0-2 min late, in case a cron tick
+ * is delayed). Never early, so nothing fires before the time you set. Returns -1 if none.
+ */
+export function dueSlotIndex(hour: number, minute: number): number {
+  const now = hour * 60 + minute;
+  return REMINDER_SLOTS.findIndex((s) => {
+    const late = now - (s.h * 60 + s.m);
+    return late >= 0 && late <= 2;
+  });
+}
 
-  const usersWithTokens = await prisma.fcmToken.findMany({
-    select: { userId: true },
-    distinct: ['userId'],
+// "user:day:slot" keys already sent, so the 60-second cron can't send the same reminder again.
+const sentToday = new Set<string>();
+
+export async function sendScheduledReminders(nowMs: number = Date.now()): Promise<void> {
+  const tokenUsers = await prisma.fcmToken.findMany({ select: { userId: true }, distinct: ['userId'] });
+  if (tokenUsers.length === 0) return;
+  const users = await prisma.user.findMany({
+    where: { id: { in: tokenUsers.map((t: { userId: string }) => t.userId) } },
+    select: { id: true, firstName: true, timezone: true },
   });
 
-  for (const { userId } of usersWithTokens) {
-    let body = matchingSlot.body;
+  for (const u of users) {
+    const { hour, minute, dayKey } = localClock(nowMs, u.timezone);
+    const idx = dueSlotIndex(hour, minute);
+    if (idx < 0) continue;
 
-    // Personalize from user's actual plan if body is empty
-    if (!body) {
-      try {
-        const user = await prisma.user.findUnique({ where: { id: userId }, select: { firstName: true } });
-        const name = user?.firstName ?? 'there';
-        const slotName = matchingSlot.title.replace(/^[^\s]+ /, '');
-        body = `Hey ${name}! Time for your ${slotName.toLowerCase()}. Check your plan for today's meal.`;
-      } catch {
-        body = 'Time to eat! Check your daily plan.';
-      }
-    }
+    const slot = REMINDER_SLOTS[idx];
+    if (!slot) continue;
+    if (slot.meal && process.env.SERVER_MEAL_PUSH !== '1') continue;
 
-    await sendPushNotification(userId, { title: matchingSlot.title, body, data: { screen: 'dayplan' } });
+    const key = `${u.id}:${dayKey}:${idx}`;
+    if (sentToday.has(key)) continue;
+    sentToday.add(key);
+    for (const k of sentToday) if (!k.includes(`:${dayKey}:`)) sentToday.delete(k);
+
+    const slotName = slot.title.replace(/^[^\s]+ /, '');
+    const body = slot.body || `Hey ${u.firstName ?? 'there'}! Time for your ${slotName.toLowerCase()}. Check your plan for today's meal.`;
+    await sendPushNotification(u.id, { title: slot.title, body, data: { screen: 'dayplan' } });
+    logger.info(`Sent ${slot.title} push to user ${u.id}`);
   }
-
-  logger.info(`Sent ${matchingSlot.title} push to ${usersWithTokens.length} users`);
 }
